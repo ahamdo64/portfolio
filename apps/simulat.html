@@ -1,0 +1,519 @@
+﻿ <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة ATS Panel (PLC & HMI)</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --panel-bg: #2c3e50;
+            --hmi-bg: #000000;
+            --led-off: #444;
+            --led-green: #2ecc71;
+            --led-red: #e74c3c;
+            --led-yellow: #f1c40f;
+            --text-light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* الحاوية الرئيسية */
+        .simulation-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* لوحة التحكم الحقيقية (Inputs) */
+        .panel-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 350px;
+            border: 1px solid #ddd;
+        }
+        
+        .panel-title {
+            background: #34495e;
+            color: white;
+            padding: 10px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+        }
+
+        /* المفاتيح */
+        .switch-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .switch-label {
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* تصميم السويتش */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #2196F3; }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* شاشة HMI */
+        .hmi-screen {
+            background-color: var(--hmi-bg);
+            color: var(--text-light);
+            width: 400px;
+            height: 550px;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            border: 4px solid #555;
+            position: relative;
+        }
+
+        .hmi-header {
+            text-align: center;
+            border-bottom: 2px solid #555;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #f39c12;
+            font-weight: bold;
+        }
+
+        /* أزرار الـ HMI */
+        .hmi-btn {
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.1s, opacity 0.2s;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hmi-btn:active { transform: scale(0.98); }
+        
+        .btn-start { background-color: #27ae60; border-bottom: 4px solid #1e8449; }
+        .btn-stop { background-color: #c0392b; border-bottom: 4px solid #922b21; }
+        .btn-mode { background-color: #2980b9; border-bottom: 4px solid #1f618d; }
+        
+        .hmi-status {
+            margin-top: auto;
+            background: #333;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        /* لوحة المخرجات (Outputs) */
+        .outputs-panel {
+            width: 300px;
+        }
+
+        .led-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .led {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--led-off);
+            margin-left: 10px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .led.green-on { background-color: var(--led-green); box-shadow: 0 0 10px var(--led-green); }
+        .led.red-on { background-color: var(--led-red); box-shadow: 0 0 10px var(--led-red); }
+        .led.yellow-on { background-color: var(--led-yellow); box-shadow: 0 0 10px var(--led-yellow); }
+
+        .log-console {
+            background: #222;
+            color: #0f0;
+            font-family: monospace;
+            padding: 10px;
+            border-radius: 5px;
+            height: 100px;
+            overflow-y: auto;
+            font-size: 12px;
+            margin-top: 10px;
+            border: 1px solid #555;
+        }
+
+        /* Speed Control */
+        .speed-control {
+            margin-top: 10px;
+            background: #e8f6f3;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>محاكاة لوحة ATS (PLC Delta + HMI)</h1>
+
+    <div class="simulation-container">
+        
+        <!-- قسم 1: المدخلات الفيزيائية (Real Inputs) -->
+        <div class="panel-box">
+            <div class="panel-title">المدخلات الفيزيائية (PLC Inputs)</div>
+            
+            <div class="switch-row">
+                <span class="switch-label">الشبكة متاحة (X0 - Grid OK)</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="in-x0" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="switch-row">
+                <span class="switch-label">جهد المولد متاح (X1 - Gen OK)</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="in-x1">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="switch-row">
+                <span class="switch-label">عطل المولد (X2 - Fault)</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="in-x2">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="switch-row">
+                <span class="switch-label">إيقاف طوارئ (X3 - E-Stop)</span>
+                <label class="toggle-switch">
+                    <!-- مقلوب لأنه NC -->
+                    <input type="checkbox" id="in-x3" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="speed-control">
+                <label>سرعة المحاكاة (الوقت):</label><br>
+                <input type="range" id="sim-speed" min="1" max="50" value="1" style="width: 100%">
+                <small>تحرك لليمين لتسريع المؤقتات (x50)</small>
+            </div>
+        </div>
+
+        <!-- قسم 2: شاشة اللمس (HMI Simulation) -->
+        <div class="hmi-screen">
+            <div class="hmi-header">نظام التحكم ATS - DOP HMI</div>
+
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">حالة الوضع الحالي:</div>
+                <button id="btn-mode" class="hmi-btn btn-mode" onclick="toggleMode()">
+                    الوضع: يدوي (Manual)
+                </button>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">أوامر التشغيل:</div>
+                <button class="hmi-btn btn-start" onmousedown="setInput('M1', true)" onmouseup="setInput('M1', false)" onmouseleave="setInput('M1', false)">
+                    تشغيل المولد (START)
+                </button>
+                <button class="hmi-btn btn-stop" onmousedown="setInput('M2', true)" onmouseup="setInput('M2', false)" onmouseleave="setInput('M2', false)">
+                    إيقاف المولد (STOP)
+                </button>
+            </div>
+
+            <div class="hmi-status">
+                <div>حالة المولد: <span id="status-engine" style="color:#aaa">متوقف</span></div>
+                <div>المصدر الحالي: <span id="status-source" style="color:#aaa">--</span></div>
+                <div style="margin-top:10px; border-top:1px solid #555; padding-top:5px;">
+                    مؤقت التبريد: <span id="timer-t2-val">0</span> / 3000
+                </div>
+            </div>
+
+            <div class="log-console" id="console-log">
+                > النظام جاهز...
+            </div>
+        </div>
+
+        <!-- قسم 3: المخرجات (PLC Outputs) -->
+        <div class="panel-box outputs-panel">
+            <div class="panel-title">المخرجات والحالة (Outputs)</div>
+            
+            <div class="led-row">
+                <span class="switch-label">Y0 - كونتاكتور الشبكة</span>
+                <div id="out-y0" class="led"></div>
+            </div>
+            <div class="led-row">
+                <span class="switch-label">Y1 - كونتاكتور المولد</span>
+                <div id="out-y1" class="led"></div>
+            </div>
+            <div class="led-row">
+                <span class="switch-label">Y2 - أمر تشغيل (Fuel Solenoid)</span>
+                <div id="out-y2" class="led"></div>
+            </div>
+            <div class="led-row">
+                <span class="switch-label">Y3 - إنذار (Alarm)</span>
+                <div id="out-y3" class="led"></div>
+            </div>
+            <hr style="border-color:#eee">
+            <div class="led-row">
+                <span class="switch-label">M10 - تشغيل المحرك (Internal)</span>
+                <div id="out-m10" class="led" style="background:blue"></div>
+            </div>
+            <div class="led-row">
+                <span class="switch-label">M20 - النظام سالم (Safety)</span>
+                <div id="out-m20" class="led" style="background:purple"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- حالة النظام (PLC Memory) ---
+        const inputs = {
+            X0: true, // Grid OK
+            X1: false,// Gen OK
+            X2: false,// Fault
+            X3: true, // E-Stop (Active High here for simplicity in UI logic, but internally treated as NC usually. We will follow UI logic: Checked = Safe)
+            M0: false,// Auto Mode
+            M1: false,// Manual Start
+            M2: false // Manual Stop
+        };
+
+        const outputs = {
+            Y0: false,
+            Y1: false,
+            Y2: false,
+            Y3: false,
+            M10: false, // Engine Run Latch
+            M20: false  // System Ready
+        };
+
+        const timers = {
+            T0: 0, // Grid Stability (Target: 300)
+            T1: 0, // Dead Band (Target: 20)
+            T2: 0  // Cooldown (Target: 3000)
+        };
+
+        const timerPresets = {
+            T0: 300,
+            T1: 20,
+            T2: 3000
+        };
+
+        let simSpeed = 1;
+
+        // --- ربط عناصر واجهة المستخدم ---
+        function bindInput(id, key) {
+            document.getElementById(id).addEventListener('change', (e) => {
+                inputs[key] = e.target.checked;
+                log(`تغيير الإدخال ${key}: ${inputs[key] ? 'ON' : 'OFF'}`);
+            });
+        }
+
+        bindInput('in-x0', 'X0');
+        bindInput('in-x1', 'X1');
+        bindInput('in-x2', 'X2');
+        bindInput('in-x3', 'X3'); // E-Stop logic: Checked = Circuit Closed (Safe)
+
+        document.getElementById('sim-speed').addEventListener('input', (e) => {
+            simSpeed = parseInt(e.target.value);
+        });
+
+        // وظائف HMI
+        function toggleMode() {
+            inputs.M0 = !inputs.M0;
+            const btn = document.getElementById('btn-mode');
+            if(inputs.M0) {
+                btn.innerText = "الوضع: آلي (Auto)";
+                btn.style.backgroundColor = "#27ae60"; // Greenish
+                log("تم التبديل للوضع الآلي");
+            } else {
+                btn.innerText = "الوضع: يدوي (Manual)";
+                btn.style.backgroundColor = "#2980b9"; // Blue
+                log("تم التبديل للوضع اليدوي");
+            }
+        }
+
+        function setInput(key, value) {
+            inputs[key] = value;
+            if(value) log(`ضغط زر: ${key}`);
+        }
+
+        function log(msg) {
+            const c = document.getElementById('console-log');
+            const time = new Date().toLocaleTimeString();
+            c.innerHTML += `<div>[${time}] ${msg}</div>`;
+            c.scrollTop = c.scrollHeight;
+        }
+
+        // --- حلقة محاكاة الـ PLC (Main Loop) ---
+        setInterval(() => {
+            // 1. منطق الأمان (Safety Interlock)
+            // X3 (E-Stop) must be ON (Closed) AND X2 (Fault) must be OFF (Open)
+            // In our UI: X3 Checkbox Checked = Safe. X2 Checkbox Checked = Fault Trip.
+            const isEmergencyStop = !inputs.X3; 
+            const isFault = inputs.X2;
+            
+            outputs.M20 = !isEmergencyStop && !isFault;
+
+            // 2. منطق تشغيل المولد (Start Logic - SET)
+            // Condition: (Auto Mode M0 AND No Grid X0) OR (Manual Start M1 AND System Safe M20)
+            const autoStart = inputs.M0 && !inputs.X0 && outputs.M20;
+            const manualStart = inputs.M1 && outputs.M20;
+            
+            if (autoStart || manualStart) {
+                if (!outputs.M10) log(">> بدء تشغيل المولد (Start Command)");
+                outputs.M10 = true;
+            }
+
+            // 3. منطق إيقاف المولد (Stop Logic - RESET)
+            // Conditions:
+            // A. Safety Issues (E-Stop OR Fault) -> Immediate Stop
+            // B. Manual Stop (M2) -> Immediate Stop
+            // C. Auto Mode Cool Down: (M0 AND Grid Back X0 AND Stable T0 AND Was on Gen Y1 AND Cooldown Done T2)
+            
+            const safetyStop = isEmergencyStop || isFault;
+            const manualStop = inputs.M2;
+            const autoCooldownStop = inputs.M0 && inputs.X0 && (timers.T0 >= timerPresets.T0) && outputs.Y1 && (timers.T2 >= timerPresets.T2);
+
+            if (safetyStop || manualStop || autoCooldownStop) {
+                if (outputs.M10) {
+                    if(safetyStop) log("!! توقف بسبب طوارئ أو عطل");
+                    else if(manualStop) log(">> إيقاف يدوي");
+                    else log(">> انتهاء التبريد وإيقاف المولد");
+                }
+                outputs.M10 = false;
+            }
+
+            // 4. المخرجات (Outputs)
+            outputs.Y2 = outputs.M10; // Gen Start Command
+            outputs.Y3 = isFault;     // Alarm
+
+            // Contactors Logic
+            // Gen Contactor Y1: Engine Running AND Gen Voltage OK AND Grid NOT Connected
+            outputs.Y1 = outputs.M10 && inputs.X1 && !outputs.Y0;
+
+            // Grid Contactor Y0: System Safe AND Grid Voltage OK AND Dead Band Done AND Gen NOT Connected
+            outputs.Y0 = outputs.M20 && inputs.X0 && (timers.T1 >= timerPresets.T1) && !outputs.Y1;
+
+            // 5. المؤقتات (Timers)
+            // T0: Grid Stability (Needs Grid X0 AND Auto Mode M0)
+            if (inputs.M0 && inputs.X0 && !outputs.Y1) { // Only count if we are in Auto and Grid is present and not already on Gen (simplified)
+                 if(timers.T0 < timerPresets.T0) timers.T0 += simSpeed;
+            } else {
+                timers.T0 = 0; // Reset if condition lost (or keep it depending on logic, usually reset)
+            }
+
+            // T1: Dead Band (Needs Y0 ON)
+            if (outputs.Y0) {
+                if(timers.T1 < timerPresets.T1) timers.T1 += simSpeed;
+            } else {
+                timers.T1 = 0;
+            }
+
+            // T2: Cooldown (Needs Auto Mode M0, Grid Back X0, Grid Connected Y0, Engine Running M10)
+            if (inputs.M0 && inputs.X0 && outputs.Y0 && outputs.M10) {
+                if(timers.T2 < timerPresets.T2) timers.T2 += simSpeed;
+            } else {
+                timers.T2 = 0;
+            }
+
+            // --- تحديث الواجهة (Update UI) ---
+            updateUI();
+
+        }, 100); // Run every 100ms
+
+        function updateUI() {
+            // تحديث اللمبات
+            setLed('out-y0', outputs.Y0, 'green');
+            setLed('out-y1', outputs.Y1, 'green');
+            setLed('out-y2', outputs.Y2, 'yellow');
+            setLed('out-y3', outputs.Y3, 'red');
+            
+            // Internal Leds
+            setLed('out-m10', outputs.M10, 'blue'); // Engine Run
+            setLed('out-m20', outputs.M20, 'purple'); // Safety
+
+            // تحديث النصوص في HMI
+            document.getElementById('status-engine').innerText = outputs.M10 ? "يعمل (RUNNING)" : "متوقف (STOPPED)";
+            document.getElementById('status-engine').style.color = outputs.M10 ? "#2ecc71" : "#e74c3c";
+            
+            let sourceText = "--";
+            if (outputs.Y0) sourceText = "الشبكة (GRID)";
+            if (outputs.Y1) sourceText = "المولد (GENERATOR)";
+            document.getElementById('status-source').innerText = sourceText;
+
+            document.getElementById('timer-t2-val').innerText = timers.T2;
+        }
+
+        function setLed(id, isOn, color) {
+            const el = document.getElementById(id);
+            el.className = 'led'; // reset
+            if (isOn) {
+                el.classList.add(color + '-on');
+            }
+        }
+
+    </script>
+</body>
+</html>

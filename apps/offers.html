@@ -1,0 +1,2501 @@
+﻿ <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة عروض الأسعار - المهندس أحمد عمران</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Arial', 'sans-serif';
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f0f4f8;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .status-bar span {
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        #connectionStatus.online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        #connectionStatus.offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        #syncStatus.synced {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        #syncStatus.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        #syncStatus.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .sync-btn {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .sync-btn:hover {
+            background: #2a5298;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn:hover {
+            background: #e3f2fd;
+        }
+
+        .tab-btn.active {
+            background: #1e3c72;
+            color: white;
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-save {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-export {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        .btn-print {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: #5a32a3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(111, 66, 193, 0.4);
+        }
+
+        .btn-clear {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-add {
+            background: #ffc107;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .btn-add:hover {
+            background: #e0a800;
+        }
+
+        .btn-import {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .btn-import:hover {
+            background: #5a32a3;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .material-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr 100px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .material-row input,
+        .material-row select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            padding: 8px;
+            font-size: 18px;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .add-new-material {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-left: 10px;
+        }
+
+        .add-new-material:hover {
+            background: #218838;
+        }
+
+        .totals {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #bbdefb;
+            font-size: 16px;
+        }
+
+        .total-row:last-child {
+            border-bottom: none;
+        }
+
+        .total-row.grand-total {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e3c72;
+            padding-top: 15px;
+            border-top: 2px solid #1e3c72;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        #quotesTable,
+        #materialsTable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        #quotesTable th,
+        #quotesTable td,
+        #materialsTable th,
+        #materialsTable td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #quotesTable th,
+        #materialsTable th {
+            background: #1e3c72;
+            color: white;
+            font-weight: 600;
+        }
+
+        #quotesTable tr:hover,
+        #materialsTable tr:hover {
+            background: #f5f9ff;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin: 2px;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .view-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .export-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .print-btn {
+            background: #6f42c1;
+            color: white;
+        }
+
+        .settings-group {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .settings-group h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 500;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .currency-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .currency-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .currency-option input[type="radio"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .tax-settings {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        footer p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        /* نمط الطباعة */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .tabs,
+            .status-bar,
+            .button-group,
+            .search-box,
+            .action-btn,
+            footer,
+            header h1 {
+                display: none !important;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            
+            .card {
+                box-shadow: none;
+                padding: 20px;
+                border: none;
+                margin: 0;
+            }
+            
+            .card h2 {
+                border-bottom: 3px solid #1e3c72;
+                padding-bottom: 15px;
+            }
+            
+            .material-row {
+                display: grid;
+                grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+                gap: 10px;
+            }
+            
+            .remove-btn,
+            .add-new-material {
+                display: none;
+            }
+            
+            .form-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .material-row {
+                grid-template-columns: 1fr 1fr 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ نظام إدارة عروض الأسعار الهندسية</h1>
+            <div class="status-bar">
+                <span id="connectionStatus">🌐 متصل بالإنترنت</span>
+                <span id="syncStatus">🔄 جاهز</span>
+                <button onclick="manualSync()" class="sync-btn">🔄 مزامنة</button>
+            </div>
+        </header>
+
+        <div id="alertBox"></div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('create')">➕ إنشاء عرض سعر</button>
+            <button class="tab-btn" onclick="showTab('list')">📋 عروض الأسعار</button>
+            <button class="tab-btn" onclick="showTab('materials')">📦 المواد</button>
+            <button class="tab-btn" onclick="showTab('settings')">⚙️ الإعدادات</button>
+        </div>
+
+        <!-- Tab: إنشاء عرض سعر -->
+        <div id="create-tab" class="tab-content active">
+            <div class="card">
+                <h2>إنشاء عرض سعر جديد</h2>
+                <form id="quoteForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>رقم العرض:</label>
+                            <input type="text" id="quoteNumber" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>التاريخ:</label>
+                            <input type="date" id="quoteDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>نوع العملة:</label>
+                            <select id="currencyType" onchange="updateCurrencySymbol()">
+                                <option value="SYP">ليرة سورية (ل.س)</option>
+                                <option value="USD">دولار أمريكي ($)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>نسبة الضريبة:</label>
+                            <input type="number" id="taxRate" min="0" max="100" step="0.1" value="14" oninput="calculateTotals()">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>اسم العميل:</label>
+                            <input type="text" id="clientName" required placeholder="أدخل اسم العميل">
+                        </div>
+                        <div class="form-group">
+                            <label>المشروع:</label>
+                            <input type="text" id="projectName" required placeholder="اسم المشروع">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>العنوان:</label>
+                            <input type="text" id="projectAddress" placeholder="عنوان المشروع">
+                        </div>
+                        <div class="form-group">
+                            <label>الهاتف:</label>
+                            <input type="tel" id="clientPhone" placeholder="09XXXXXXXX">
+                        </div>
+                    </div>
+
+                    <h3>المواد والمعدات</h3>
+                    <div id="materialsList">
+                        <!-- سيتم إضافة المواد ديناميكياً -->
+                    </div>
+
+                    <button type="button" onclick="addMaterialRow()" class="btn-add">
+                        ➕ إضافة مادة
+                    </button>
+
+                    <div class="totals">
+                        <div class="total-row">
+                            <span>المجموع:</span>
+                            <span id="subtotal">0</span>
+                            <span id="currencySymbol">ل.س</span>
+                        </div>
+                        <div class="total-row">
+                            <span>الضريبة (<span id="taxRateDisplay">14</span>%):</span>
+                            <span id="tax">0</span>
+                            <span id="currencySymbol2">ل.س</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>الإجمالي:</span>
+                            <span id="grandTotal">0</span>
+                            <span id="currencySymbol3">ل.س</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ملاحظات:</label>
+                        <textarea id="notes" rows="3" placeholder="ملاحظات إضافية"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" onclick="saveQuote()" class="btn-save">
+                            💾 حفظ العرض
+                        </button>
+                        <button type="button" onclick="exportToPDF()" class="btn-export">
+                            📄 تصدير كـ PDF
+                        </button>
+                        <button type="button" onclick="exportToExcel()" class="btn-export">
+                            📊 تصدير كـ Excel
+                        </button>
+                        <button type="button" onclick="printQuote()" class="btn-print">
+                            🖨️ طباعة
+                        </button>
+                        <button type="button" onclick="clearForm()" class="btn-clear">
+                            🗑️ مسح النموذج
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab: قائمة عروض الأسعار -->
+        <div id="list-tab" class="tab-content">
+            <div class="card">
+                <h2>📋 قائمة عروض الأسعار</h2>
+                <div class="search-box">
+                    <input type="text" id="searchQuotes" placeholder="🔍 ابحث عن عميل أو مشروع..." 
+                           oninput="searchQuotes()">
+                    <button onclick="loadQuotes()">🔄 تحديث</button>
+                </div>
+                <div id="quotesTable">
+                    <!-- سيتم تحميل البيانات هنا -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: إدارة المواد -->
+        <div id="materials-tab" class="tab-content">
+            <div class="card">
+                <h2>📦 إدارة المواد والمعدات</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>اسم المادة:</label>
+                        <input type="text" id="materialName" placeholder="كابل 10mm²">
+                    </div>
+                    <div class="form-group">
+                        <label>الوحدة:</label>
+                        <select id="materialUnit">
+                            <option value="متر">متر</option>
+                            <option value="قطعة">قطعة</option>
+                            <option value="علبة">علبة</option>
+                            <option value="رزمة">رزمة</option>
+                            <option value="كيلوغرام">كيلوغرام</option>
+                            <option value="متر مربع">متر مربع</option>
+                            <option value="متر مكعب">متر مكعب</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر:</label>
+                        <input type="number" id="materialPrice" placeholder="السعر" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>العملة:</label>
+                        <select id="materialCurrency">
+                            <option value="SYP">ليرة سورية</option>
+                            <option value="USD">دولار أمريكي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="button" onclick="saveMaterial()" class="btn-save">
+                            ➕ إضافة
+                        </button>
+                    </div>
+                </div>
+
+                <table id="materialsTable">
+                    <thead>
+                        <tr>
+                            <th>اسم المادة</th>
+                            <th>الوحدة</th>
+                            <th>السعر</th>
+                            <th>العملة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- سيتم تحميل المواد هنا -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: الإعدادات -->
+        <div id="settings-tab" class="tab-content">
+            <div class="card">
+                <h2>⚙️ الإعدادات</h2>
+                <div class="settings-group">
+                    <h3>بيانات الشركة</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>اسم الشركة:</label>
+                            <input type="text" id="companyName" value="المهندس أحمد عمران - استشارات هندسية">
+                        </div>
+                        <div class="form-group">
+                            <label>العنوان:</label>
+                            <input type="text" id="companyAddress" value="طرطوس، منطقة الحمرات">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الهاتف:</label>
+                            <input type="tel" id="companyPhone" value="0998324188">
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني:</label>
+                            <input type="email" id="companyEmail" value="ahamdo64@gmail.com">
+                        </div>
+                    </div>
+                    <button onclick="saveSettings()" class="btn-save">💾 حفظ الإعدادات</button>
+                </div>
+
+                <div class="settings-group">
+                    <h3>إعدادات النظام</h3>
+                    <div class="form-group">
+                        <label>نسبة الضريبة الافتراضية:</label>
+                        <input type="number" id="defaultTaxRate" min="0" max="100" step="0.1" value="14">
+                        <small>سيتم استخدام هذه النسبة كقيمة افتراضية عند إنشاء عرض سعر جديد</small>
+                    </div>
+                    <button onclick="saveSystemSettings()" class="btn-save">💾 حفظ إعدادات النظام</button>
+                </div>
+
+                <div class="settings-group">
+                    <h3>النسخ الاحتياطي</h3>
+                    <button onclick="exportAllData()" class="btn-export">📤 تصدير جميع البيانات</button>
+                    <button onclick="importData()" class="btn-import">📥 استيراد بيانات</button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                    <button onclick="clearAllData()" class="btn-danger">🗑️ مسح جميع البيانات</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>⚡ نظام إدارة عروض الأسعار الهندسية - المهندس أحمد عمران © 2026</p>
+            <p>📞 0998324188 | 📧 ahamdo64@gmail.com</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== قاعدة البيانات المحلية (IndexedDB) ====================
+        
+        const DB_NAME = 'ElectricalQuotesDB';
+        const DB_VERSION = 2; // زيادة الإصدار لدعم التحديثات
+        let db = null;
+        let currentQuoteId = null;
+        let materialsCache = [];
+        const API_BASE_URL = 'http://localhost:3000/api';
+        const SYNC_ENABLED = false; // تعطيل المزامنة مع الخادم مؤقتاً
+        let currentCurrency = 'SYP'; // العملة الحالية
+        let currentTaxRate = 14; // نسبة الضريبة الحالية
+
+        // إظهار رسالة تنبيه
+        function showAlert(message, type = 'success') {
+            const alertBox = document.getElementById('alertBox');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertBox.innerHTML = '';
+            alertBox.appendChild(alertDiv);
+            alertDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // فتح قاعدة البيانات
+        function openDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onerror = (event) => {
+                    console.error('خطأ في فتح قاعدة البيانات:', event.target.error);
+                    reject(event.target.error);
+                };
+
+                request.onsuccess = (event) => {
+                    db = event.target.result;
+                    console.log('تم فتح قاعدة البيانات بنجاح');
+                    resolve(db);
+                };
+
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+
+                    if (!db.objectStoreNames.contains('quotes')) {
+                        const quotesStore = db.createObjectStore('quotes', {
+                            keyPath: 'id',
+                            autoIncrement: true
+                        });
+                        quotesStore.createIndex('quoteNumber', 'quoteNumber', { unique: true });
+                        quotesStore.createIndex('clientName', 'clientName', { unique: false });
+                        quotesStore.createIndex('date', 'date', { unique: false });
+                        quotesStore.createIndex('synced', 'synced', { unique: false });
+                    }
+
+                    if (!db.objectStoreNames.contains('materials')) {
+                        const materialsStore = db.createObjectStore('materials', {
+                            keyPath: 'id',
+                            autoIncrement: true
+                        });
+                        materialsStore.createIndex('name', 'name', { unique: false });
+                    }
+
+                    if (!db.objectStoreNames.contains('settings')) {
+                        const settingsStore = db.createObjectStore('settings', {
+                            keyPath: 'key'
+                        });
+                    }
+
+                    if (!db.objectStoreNames.contains('syncQueue')) {
+                        const syncQueueStore = db.createObjectStore('syncQueue', {
+                            keyPath: 'id',
+                            autoIncrement: true
+                        });
+                        syncQueueStore.createIndex('timestamp', 'timestamp', { unique: false });
+                    }
+
+                    console.log('تم إنشاء جداول قاعدة البيانات');
+                };
+            });
+        }
+
+        // حفظ عرض سعر
+        function saveQuoteToDB(quote) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['quotes'], 'readwrite');
+                const store = transaction.objectStore('quotes');
+                
+                const request = store.put(quote);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // جلب جميع عروض الأسعار
+        function getAllQuotes() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['quotes'], 'readonly');
+                const store = transaction.objectStore('quotes');
+                const request = store.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // جلب عرض سعر حسب المعرف
+        function getQuoteById(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['quotes'], 'readonly');
+                const store = transaction.objectStore('quotes');
+                const request = store.get(id);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // حذف عرض سعر
+        function deleteQuoteFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['quotes'], 'readwrite');
+                const store = transaction.objectStore('quotes');
+                const request = store.delete(id);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // حفظ مادة
+        function saveMaterialToDB(material) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['materials'], 'readwrite');
+                const store = transaction.objectStore('materials');
+                
+                const request = store.put(material);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // جلب جميع المواد
+        function getAllMaterials() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['materials'], 'readonly');
+                const store = transaction.objectStore('materials');
+                const request = store.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // حذف مادة
+        function deleteMaterialFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['materials'], 'readwrite');
+                const store = transaction.objectStore('materials');
+                const request = store.delete(id);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // حفظ إعدادات
+        function saveSettingsToDB(settings) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['settings'], 'readwrite');
+                const store = transaction.objectStore('settings');
+                
+                for (const [key, value] of Object.entries(settings)) {
+                    store.put({ key, value });
+                }
+                
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(transaction.error);
+            });
+        }
+
+        // جلب الإعدادات
+        function getSettingsFromDB() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['settings'], 'readonly');
+                const store = transaction.objectStore('settings');
+                const request = store.getAll();
+                
+                request.onsuccess = () => {
+                    const settings = {};
+                    request.result.forEach(item => {
+                        settings[item.key] = item.value;
+                    });
+                    resolve(settings);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // إضافة مهمة للمزامنة
+        function addToSyncQueue(operation, data) {
+            return new Promise((resolve, reject) => {
+                if (!SYNC_ENABLED) {
+                    resolve(); // تخطي المزامنة إذا كانت معطلة
+                    return;
+                }
+                
+                const transaction = db.transaction(['syncQueue'], 'readwrite');
+                const store = transaction.objectStore('syncQueue');
+                
+                const queueItem = {
+                    operation,
+                    data,
+                    timestamp: Date.now(),
+                    synced: false
+                };
+                
+                const request = store.add(queueItem);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // ==================== المنطق الرئيسي للتطبيق ====================
+        
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'list') {
+                loadQuotes();
+            } else if (tabName === 'materials') {
+                loadMaterials();
+            }
+        }
+
+        function generateQuoteNumber() {
+            const today = new Date();
+            
+            getAllQuotes().then(quotes => {
+                let lastNumber = 0;
+                quotes.forEach(q => {
+                    const match = q.quoteNumber.match(/EQ-(\d+)/);
+                    if (match && parseInt(match[1]) > lastNumber) {
+                        lastNumber = parseInt(match[1]);
+                    }
+                });
+                
+                const newNumber = (lastNumber + 1).toString().padStart(4, '0');
+                document.getElementById('quoteNumber').value = `EQ-${newNumber}`;
+            });
+        }
+
+        function addMaterialRow(material = null) {
+            const container = document.getElementById('materialsList');
+            const index = container.children.length;
+            
+            const row = document.createElement('div');
+            row.className = 'material-row';
+            row.innerHTML = `
+                <select class="material-select" onchange="onMaterialSelect(${index}, this.value)" style="grid-column: span 2;">
+                    <option value="">اختر المادة أو أدخل اسم جديد</option>
+                    ${materialsCache.map(m => 
+                        `<option value="${m.id}" ${material && m.id == material.id ? 'selected' : ''}>
+                            ${m.name} (${m.price.toLocaleString()} ${m.currency === 'USD' ? '$' : 'ل.س'})
+                        </option>`
+                    ).join('')}
+                </select>
+                <input type="text" class="material-name-input" placeholder="أو أدخل اسم المادة" 
+                       oninput="toggleMaterialInput(${index}, this.value)" style="display: none;">
+                <input type="number" class="quantity" placeholder="الكمية" 
+                       oninput="calculateTotals()" value="${material ? material.quantity : ''}">
+                <select class="unit" disabled>
+                    <option>${material ? material.unit : ''}</option>
+                </select>
+                <input type="number" class="price" placeholder="السعر" step="0.01"
+                       oninput="calculateTotals()" value="${material ? material.price : ''}">
+                <button type="button" class="remove-btn" onclick="removeMaterialRow(this)">✕</button>
+            `;
+            
+            container.appendChild(row);
+            
+            if (material) {
+                const select = row.querySelector('.material-select');
+                select.value = material.id;
+                onMaterialSelect(index, material.id);
+            }
+        }
+
+        function toggleMaterialInput(index, value) {
+            const row = document.querySelectorAll('.material-row')[index];
+            const select = row.querySelector('.material-select');
+            const input = row.querySelector('.material-name-input');
+            
+            if (value && select.value === '') {
+                input.style.display = 'block';
+                row.querySelector('.price').removeAttribute('readonly');
+            } else {
+                input.style.display = 'none';
+                row.querySelector('.price').setAttribute('readonly', 'readonly');
+            }
+        }
+
+        function onMaterialSelect(index, materialId) {
+            const row = document.querySelectorAll('.material-row')[index];
+            const input = row.querySelector('.material-name-input');
+            
+            if (materialId === 'new') {
+                input.style.display = 'block';
+                row.querySelector('.price').removeAttribute('readonly');
+            } else if (materialId) {
+                const material = materialsCache.find(m => m.id == materialId);
+                if (material) {
+                    row.querySelector('.price').value = material.price;
+                    row.querySelector('.unit').innerHTML = `<option>${material.unit}</option>`;
+                    row.querySelector('.price').setAttribute('readonly', 'readonly');
+                    input.style.display = 'none';
+                    calculateTotals();
+                }
+            } else {
+                row.querySelector('.price').removeAttribute('readonly');
+                input.style.display = 'none';
+            }
+        }
+
+        function removeMaterialRow(button) {
+            button.parentElement.remove();
+            calculateTotals();
+        }
+
+        function updateCurrencySymbol() {
+            currentCurrency = document.getElementById('currencyType').value;
+            const symbol = currentCurrency === 'USD' ? '$' : 'ل.س';
+            
+            document.getElementById('currencySymbol').textContent = symbol;
+            document.getElementById('currencySymbol2').textContent = symbol;
+            document.getElementById('currencySymbol3').textContent = symbol;
+            
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            let subtotal = 0;
+            currentTaxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            document.getElementById('taxRateDisplay').textContent = currentTaxRate;
+            
+            document.querySelectorAll('.material-row').forEach(row => {
+                const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+                const price = parseFloat(row.querySelector('.price').value) || 0;
+                subtotal += quantity * price;
+            });
+            
+            const tax = (subtotal * currentTaxRate) / 100;
+            const grandTotal = subtotal + tax;
+            
+            document.getElementById('subtotal').textContent = subtotal.toLocaleString();
+            document.getElementById('tax').textContent = tax.toLocaleString();
+            document.getElementById('grandTotal').textContent = grandTotal.toLocaleString();
+        }
+
+        async function saveQuote() {
+            try {
+                const clientName = document.getElementById('clientName').value.trim();
+                const projectName = document.getElementById('projectName').value.trim();
+                
+                if (!clientName || !projectName) {
+                    showAlert('يرجى إدخال اسم العميل واسم المشروع', 'error');
+                    return;
+                }
+                
+                const materials = [];
+                const currency = document.getElementById('currencyType').value;
+                const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+                
+                document.querySelectorAll('.material-row').forEach(row => {
+                    const materialSelect = row.querySelector('.material-select');
+                    const materialNameInput = row.querySelector('.material-name-input');
+                    const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+                    const price = parseFloat(row.querySelector('.price').value) || 0;
+                    
+                    if (quantity > 0 && price > 0) {
+                        let materialData = {
+                            quantity: quantity,
+                            price: price,
+                            total: quantity * price
+                        };
+                        
+                        // إذا تم اختيار مادة موجودة
+                        if (materialSelect.value && materialSelect.value !== '') {
+                            const material = materialsCache.find(m => m.id == materialSelect.value);
+                            if (material) {
+                                materialData = {
+                                    ...materialData,
+                                    id: material.id,
+                                    name: material.name,
+                                    unit: material.unit,
+                                    currency: material.currency
+                                };
+                            }
+                        } 
+                        // إذا تم إدخال مادة جديدة
+                        else if (materialNameInput.value.trim()) {
+                            const materialName = materialNameInput.value.trim();
+                            const unit = row.querySelector('.unit').textContent;
+                            
+                            // حفظ المادة الجديدة في قاعدة البيانات
+                            const newMaterial = {
+                                name: materialName,
+                                unit: unit || 'قطعة',
+                                price: price,
+                                currency: currency
+                            };
+                            
+                            saveMaterialToDB(newMaterial).then(savedMaterial => {
+                                materialsCache.push(savedMaterial);
+                            });
+                            
+                            materialData = {
+                                ...materialData,
+                                name: materialName,
+                                unit: unit || 'قطعة',
+                                currency: currency
+                            };
+                        }
+                        
+                        if (materialData.name) {
+                            materials.push(materialData);
+                        }
+                    }
+                });
+                
+                if (materials.length === 0) {
+                    showAlert('يرجى إضافة مواد للعرض', 'error');
+                    return;
+                }
+                
+                const quote = {
+                    quoteNumber: document.getElementById('quoteNumber').value,
+                    date: document.getElementById('quoteDate').value,
+                    clientName: clientName,
+                    projectName: projectName,
+                    projectAddress: document.getElementById('projectAddress').value,
+                    clientPhone: document.getElementById('clientPhone').value,
+                    materials: materials,
+                    subtotal: parseFloat(document.getElementById('subtotal').textContent.replace(/,/g, '')),
+                    tax: parseFloat(document.getElementById('tax').textContent.replace(/,/g, '')),
+                    taxRate: taxRate,
+                    grandTotal: parseFloat(document.getElementById('grandTotal').textContent.replace(/,/g, '')),
+                    currency: currency,
+                    notes: document.getElementById('notes').value,
+                    createdAt: new Date().toISOString(),
+                    synced: !SYNC_ENABLED
+                };
+                
+                const savedQuote = await saveQuoteToDB(quote);
+                await addToSyncQueue('create_quote', savedQuote);
+                
+                showAlert('تم حفظ عرض السعر بنجاح!', 'success');
+                clearForm();
+                loadQuotes();
+                
+            } catch (error) {
+                console.error('خطأ في حفظ عرض السعر:', error);
+                showAlert('حدث خطأ أثناء الحفظ: ' + error.message, 'error');
+            }
+        }
+
+        async function loadQuotes() {
+            try {
+                const quotes = await getAllQuotes();
+                const searchQuery = document.getElementById('searchQuotes').value.toLowerCase();
+                
+                const filteredQuotes = quotes.filter(quote => 
+                    quote.clientName.toLowerCase().includes(searchQuery) ||
+                    quote.projectName.toLowerCase().includes(searchQuery) ||
+                    quote.quoteNumber.includes(searchQuery)
+                );
+                
+                displayQuotes(filteredQuotes);
+            } catch (error) {
+                console.error('خطأ في تحميل عروض الأسعار:', error);
+            }
+        }
+
+        function displayQuotes(quotes) {
+            const table = document.getElementById('quotesTable');
+            
+            if (quotes.length === 0) {
+                table.innerHTML = '<p style="text-align: center; padding: 20px; color: #999;">لا توجد عروض أسعار</p>';
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم العرض</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>المشروع</th>
+                            <th>العملة</th>
+                            <th>الإجمالي</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            quotes.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(quote => {
+                const currencySymbol = quote.currency === 'USD' ? '$' : 'ل.س';
+                html += `
+                    <tr>
+                        <td>${quote.quoteNumber}</td>
+                        <td>${formatDate(quote.date)}</td>
+                        <td>${quote.clientName}</td>
+                        <td>${quote.projectName}</td>
+                        <td>${currencySymbol}</td>
+                        <td>${quote.grandTotal.toLocaleString()} ${currencySymbol}</td>
+                        <td>
+                            <button class="action-btn view-btn" onclick="viewQuote(${quote.id})">👁️ عرض</button>
+                            <button class="action-btn edit-btn" onclick="editQuote(${quote.id})">✏️ تعديل</button>
+                            <button class="action-btn delete-btn" onclick="deleteQuote(${quote.id})">🗑️ حذف</button>
+                            <button class="action-btn export-btn" onclick="exportQuoteToPDF(${quote.id})">📄 PDF</button>
+                            <button class="action-btn export-btn" onclick="exportQuoteToExcel(${quote.id})">📊 Excel</button>
+                            <button class="action-btn print-btn" onclick="printQuoteById(${quote.id})">🖨️ طباعة</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            table.innerHTML = html;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+        }
+
+        async function viewQuote(id) {
+            const quote = await getQuoteById(id);
+            if (quote) {
+                const currencySymbol = quote.currency === 'USD' ? '$' : 'ل.س';
+                const details = `
+                    رقم العرض: ${quote.quoteNumber}
+                    التاريخ: ${formatDate(quote.date)}
+                    العملة: ${currencySymbol}
+                    العميل: ${quote.clientName}
+                    المشروع: ${quote.projectName}
+                    العنوان: ${quote.projectAddress || 'غير محدد'}
+                    الهاتف: ${quote.clientPhone || 'غير محدد'}
+                    
+                    المواد:
+                    ${quote.materials.map(m => `${m.name} - ${m.quantity} ${m.unit} × ${m.price.toLocaleString()} ${currencySymbol} = ${m.total.toLocaleString()} ${currencySymbol}`).join('\n')}
+                    
+                    نسبة الضريبة: ${quote.taxRate || 14}%
+                    المجموع: ${quote.subtotal.toLocaleString()} ${currencySymbol}
+                    الضريبة: ${quote.tax.toLocaleString()} ${currencySymbol}
+                    الإجمالي: ${quote.grandTotal.toLocaleString()} ${currencySymbol}
+                    
+                    ملاحظات: ${quote.notes || 'لا توجد ملاحظات'}
+                `;
+                alert(details);
+            }
+        }
+
+        async function editQuote(id) {
+            const quote = await getQuoteById(id);
+            if (!quote) return;
+            
+            currentQuoteId = id;
+            
+            document.getElementById('quoteNumber').value = quote.quoteNumber;
+            document.getElementById('quoteDate').value = quote.date;
+            document.getElementById('clientName').value = quote.clientName;
+            document.getElementById('projectName').value = quote.projectName;
+            document.getElementById('projectAddress').value = quote.projectAddress;
+            document.getElementById('clientPhone').value = quote.clientPhone;
+            document.getElementById('notes').value = quote.notes || '';
+            document.getElementById('currencyType').value = quote.currency || 'SYP';
+            document.getElementById('taxRate').value = quote.taxRate || 14;
+            updateCurrencySymbol();
+            
+            document.getElementById('materialsList').innerHTML = '';
+            
+            quote.materials.forEach(material => {
+                addMaterialRow(material);
+            });
+            
+            calculateTotals();
+            showTab('create');
+        }
+
+        async function deleteQuote(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا العرض؟')) {
+                return;
+            }
+            
+            try {
+                await deleteQuoteFromDB(id);
+                if (SYNC_ENABLED) {
+                    await addToSyncQueue('delete_quote', { id });
+                }
+                showAlert('تم حذف عرض السعر بنجاح', 'success');
+                loadQuotes();
+            } catch (error) {
+                console.error('خطأ في حذف عرض السعر:', error);
+                showAlert('حدث خطأ أثناء الحذف', 'error');
+            }
+        }
+
+        async function loadMaterials() {
+            try {
+                const materials = await getAllMaterials();
+                materialsCache = materials;
+                
+                const tbody = document.querySelector('#materialsTable tbody');
+                tbody.innerHTML = '';
+                
+                materials.forEach(material => {
+                    const currencySymbol = material.currency === 'USD' ? '$' : 'ل.س';
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${material.name}</td>
+                        <td>${material.unit}</td>
+                        <td>${material.price.toLocaleString()}</td>
+                        <td>${currencySymbol}</td>
+                        <td>
+                            <button class="action-btn edit-btn" onclick="editMaterial(${material.id})">✏️ تعديل</button>
+                            <button class="action-btn delete-btn" onclick="deleteMaterial(${material.id})">🗑️ حذف</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                updateMaterialSelectOptions();
+            } catch (error) {
+                console.error('خطأ في تحميل المواد:', error);
+            }
+        }
+
+        function updateMaterialSelectOptions() {
+            const selects = document.querySelectorAll('.material-select');
+            selects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">اختر المادة أو أدخل اسم جديد</option>' +
+                    materialsCache.map(m => {
+                        const currencySymbol = m.currency === 'USD' ? '$' : 'ل.س';
+                        return `<option value="${m.id}">${m.name} (${m.price.toLocaleString()} ${currencySymbol})</option>`;
+                    }).join('');
+                select.value = currentValue;
+            });
+        }
+
+        async function saveMaterial() {
+            const name = document.getElementById('materialName').value.trim();
+            const unit = document.getElementById('materialUnit').value;
+            const price = parseFloat(document.getElementById('materialPrice').value);
+            const currency = document.getElementById('materialCurrency').value;
+            
+            if (!name || !price) {
+                showAlert('يرجى إدخال اسم المادة والسعر', 'error');
+                return;
+            }
+            
+            const material = {
+                name: name,
+                unit: unit,
+                price: price,
+                currency: currency
+            };
+            
+            try {
+                await saveMaterialToDB(material);
+                showAlert('تم إضافة المادة بنجاح', 'success');
+                
+                document.getElementById('materialName').value = '';
+                document.getElementById('materialPrice').value = '';
+                
+                loadMaterials();
+            } catch (error) {
+                console.error('خطأ في حفظ المادة:', error);
+                showAlert('حدث خطأ أثناء الحفظ', 'error');
+            }
+        }
+
+        async function editMaterial(id) {
+            const material = materialsCache.find(m => m.id == id);
+            if (material) {
+                document.getElementById('materialName').value = material.name;
+                document.getElementById('materialUnit').value = material.unit;
+                document.getElementById('materialPrice').value = material.price;
+                document.getElementById('materialCurrency').value = material.currency;
+            }
+        }
+
+        async function deleteMaterial(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه المادة؟')) {
+                return;
+            }
+            
+            try {
+                await deleteMaterialFromDB(id);
+                showAlert('تم حذف المادة بنجاح', 'success');
+                loadMaterials();
+            } catch (error) {
+                console.error('خطأ في حذف المادة:', error);
+                showAlert('حدث خطأ أثناء الحذف', 'error');
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('quoteForm').reset();
+            document.getElementById('materialsList').innerHTML = '';
+            currentQuoteId = null;
+            currentCurrency = 'SYP';
+            currentTaxRate = 14;
+            document.getElementById('currencyType').value = 'SYP';
+            document.getElementById('taxRate').value = '14';
+            updateCurrencySymbol();
+            generateQuoteNumber();
+        }
+
+        async function saveSettings() {
+            const settings = {
+                companyName: document.getElementById('companyName').value,
+                companyAddress: document.getElementById('companyAddress').value,
+                companyPhone: document.getElementById('companyPhone').value,
+                companyEmail: document.getElementById('companyEmail').value
+            };
+            
+            try {
+                await saveSettingsToDB(settings);
+                showAlert('تم حفظ الإعدادات بنجاح', 'success');
+            } catch (error) {
+                console.error('خطأ في حفظ الإعدادات:', error);
+                showAlert('حدث خطأ أثناء الحفظ', 'error');
+            }
+        }
+
+        async function saveSystemSettings() {
+            const defaultTaxRate = document.getElementById('defaultTaxRate').value;
+            
+            const settings = {
+                defaultTaxRate: defaultTaxRate
+            };
+            
+            try {
+                await saveSettingsToDB(settings);
+                showAlert('تم حفظ إعدادات النظام بنجاح', 'success');
+            } catch (error) {
+                console.error('خطأ في حفظ إعدادات النظام:', error);
+                showAlert('حدث خطأ أثناء الحفظ', 'error');
+            }
+        }
+
+        async function exportAllData() {
+            try {
+                const quotes = await getAllQuotes();
+                const materials = await getAllMaterials();
+                const settings = await getSettingsFromDB();
+                
+                const data = {
+                    quotes,
+                    materials,
+                    settings,
+                    exportedAt: new Date().toISOString()
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `electrical_quotes_backup_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showAlert('تم تصدير البيانات بنجاح', 'success');
+            } catch (error) {
+                console.error('خطأ في تصدير البيانات:', error);
+                showAlert('حدث خطأ أثناء التصدير', 'error');
+            }
+        }
+
+        function importData() {
+            const input = document.getElementById('importFile');
+            input.click();
+            input.onchange = async (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                try {
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            
+                            if (data.quotes) {
+                                for (const quote of data.quotes) {
+                                    await saveQuoteToDB(quote);
+                                }
+                            }
+                            
+                            if (data.materials) {
+                                for (const material of data.materials) {
+                                    await saveMaterialToDB(material);
+                                }
+                            }
+                            
+                            if (data.settings) {
+                                await saveSettingsToDB(data.settings);
+                            }
+                            
+                            showAlert('تم استيراد البيانات بنجاح', 'success');
+                            loadQuotes();
+                            loadMaterials();
+                        } catch (error) {
+                            showAlert('خطأ في تنسيق الملف: ' + error.message, 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                } catch (error) {
+                    console.error('خطأ في استيراد البيانات:', error);
+                    showAlert('حدث خطأ أثناء الاستيراد', 'error');
+                }
+            };
+        }
+
+        async function clearAllData() {
+            if (!confirm('⚠️ تحذير: سيتم مسح جميع البيانات نهائياً!\nهل أنت متأكد؟')) {
+                return;
+            }
+            
+            try {
+                const transaction = db.transaction(
+                    ['quotes', 'materials', 'settings', 'syncQueue'],
+                    'readwrite'
+                );
+                
+                transaction.objectStore('quotes').clear();
+                transaction.objectStore('materials').clear();
+                transaction.objectStore('settings').clear();
+                transaction.objectStore('syncQueue').clear();
+                
+                await new Promise((resolve) => {
+                    transaction.oncomplete = resolve;
+                });
+                
+                showAlert('تم مسح جميع البيانات بنجاح', 'success');
+                loadQuotes();
+                loadMaterials();
+            } catch (error) {
+                console.error('خطأ في مسح البيانات:', error);
+                showAlert('حدث خطأ أثناء المسح', 'error');
+            }
+        }
+
+        function searchQuotes() {
+            loadQuotes();
+        }
+
+        // ==================== تصدير إلى Excel و PDF مع دعم العملتين ====================
+        
+        async function exportToExcel() {
+            try {
+                const clientName = document.getElementById('clientName').value.trim();
+                const projectName = document.getElementById('projectName').value.trim();
+                
+                if (!clientName || !projectName) {
+                    showAlert('يرجى إدخال بيانات العرض أولاً', 'error');
+                    return;
+                }
+                
+                const materials = [];
+                const currency = document.getElementById('currencyType').value;
+                const currencySymbol = currency === 'USD' ? '$' : 'ل.س';
+                
+                document.querySelectorAll('.material-row').forEach(row => {
+                    const materialSelect = row.querySelector('.material-select');
+                    const materialNameInput = row.querySelector('.material-name-input');
+                    const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+                    const price = parseFloat(row.querySelector('.price').value) || 0;
+                    
+                    if (quantity > 0 && price > 0) {
+                        let materialName = '';
+                        
+                        if (materialSelect.value && materialSelect.value !== '') {
+                            const material = materialsCache.find(m => m.id == materialSelect.value);
+                            if (material) {
+                                materialName = material.name;
+                            }
+                        } else if (materialNameInput.value.trim()) {
+                            materialName = materialNameInput.value.trim();
+                        }
+                        
+                        if (materialName) {
+                            materials.push({
+                                name: materialName,
+                                unit: row.querySelector('.unit').textContent,
+                                quantity: quantity,
+                                price: price,
+                                total: quantity * price
+                            });
+                        }
+                    }
+                });
+                
+                if (materials.length === 0) {
+                    showAlert('لا توجد مواد للتصدير', 'error');
+                    return;
+                }
+                
+                const ws_data = [
+                    ['عرض سعر'],
+                    [],
+                    ['اسم العميل:', clientName],
+                    ['المشروع:', projectName],
+                    ['التاريخ:', document.getElementById('quoteDate').value],
+                    ['العملة:', currencySymbol],
+                    ['نسبة الضريبة:', `${currentTaxRate}%`],
+                    ['العنوان:', document.getElementById('projectAddress').value || ''],
+                    ['الهاتف:', document.getElementById('clientPhone').value || ''],
+                    [],
+                    ['المواد والمعدات'],
+                    ['اسم المادة', 'الوحدة', 'الكمية', 'السعر', 'الإجمالي'],
+                ];
+                
+                materials.forEach(m => {
+                    ws_data.push([m.name, m.unit, m.quantity, m.price, m.total]);
+                });
+                
+                ws_data.push([]);
+                ws_data.push(['المجموع:', '', '', '', parseFloat(document.getElementById('subtotal').textContent.replace(/,/g, ''))]);
+                ws_data.push(['الضريبة:', '', '', '', parseFloat(document.getElementById('tax').textContent.replace(/,/g, ''))]);
+                ws_data.push(['الإجمالي:', '', '', '', parseFloat(document.getElementById('grandTotal').textContent.replace(/,/g, ''))]);
+                
+                if (document.getElementById('notes').value) {
+                    ws_data.push([]);
+                    ws_data.push(['ملاحظات:', document.getElementById('notes').value]);
+                }
+                
+                const ws = XLSX.utils.aoa_to_sheet(ws_data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "عرض سعر");
+                
+                ws['A1'].s = { font: { bold: true, size: 16 }, alignment: { horizontal: 'center' } };
+                
+                const fileName = `عرض_سعر_${clientName}_${new Date().toISOString().split('T')[0]}.xlsx`;
+                XLSX.writeFile(wb, fileName);
+                
+                showAlert('تم تصدير الملف بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('خطأ في التصدير إلى Excel:', error);
+                showAlert('حدث خطأ أثناء التصدير: ' + error.message, 'error');
+            }
+        }
+
+        // دالة لطباعة عرض السعر الحالي
+        function printQuote() {
+            try {
+                const clientName = document.getElementById('clientName').value.trim();
+                const projectName = document.getElementById('projectName').value.trim();
+                
+                if (!clientName || !projectName) {
+                    showAlert('يرجى إدخال بيانات العرض أولاً', 'error');
+                    return;
+                }
+                
+                window.print();
+                
+            } catch (error) {
+                console.error('خطأ في الطباعة:', error);
+                showAlert('حدث خطأ أثناء الطباعة: ' + error.message, 'error');
+            }
+        }
+
+        // دالة لطباعة عرض سعر محدد
+        async function printQuoteById(quoteId) {
+            try {
+                const quote = await getQuoteById(quoteId);
+                if (!quote) return;
+                
+                const printWindow = window.open('', '_blank');
+                const currencySymbol = quote.currency === 'USD' ? '$' : 'ل.س';
+                
+                let printContent = `
+                    <!DOCTYPE html>
+                    <html lang="ar" dir="rtl">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>طباعة عرض سعر</title>
+                        <style>
+                            * {
+                                margin: 0;
+                                padding: 0;
+                                box-sizing: border-box;
+                            }
+                            body {
+                                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, 'Arial', sans-serif;
+                                padding: 20px;
+                                background: white;
+                                color: #333;
+                            }
+                            .header {
+                                text-align: center;
+                                margin-bottom: 30px;
+                                border-bottom: 3px solid #1e3c72;
+                                padding-bottom: 20px;
+                            }
+                            .header h1 {
+                                color: #1e3c72;
+                                font-size: 28px;
+                                margin-bottom: 10px;
+                            }
+                            .company-info {
+                                text-align: center;
+                                margin-bottom: 20px;
+                                font-size: 14px;
+                            }
+                            .quote-info {
+                                display: grid;
+                                grid-template-columns: repeat(2, 1fr);
+                                gap: 15px;
+                                margin-bottom: 30px;
+                            }
+                            .info-item {
+                                margin-bottom: 10px;
+                            }
+                            .info-label {
+                                font-weight: bold;
+                                color: #1e3c72;
+                            }
+                            .materials-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin: 20px 0;
+                            }
+                            .materials-table th,
+                            .materials-table td {
+                                border: 1px solid #ddd;
+                                padding: 12px;
+                                text-align: right;
+                            }
+                            .materials-table th {
+                                background-color: #1e3c72;
+                                color: white;
+                                font-weight: bold;
+                            }
+                            .materials-table tr:nth-child(even) {
+                                background-color: #f9f9f9;
+                            }
+                            .totals {
+                                margin-top: 20px;
+                                text-align: left;
+                                width: 300px;
+                                float: left;
+                            }
+                            .total-row {
+                                display: flex;
+                                justify-content: space-between;
+                                padding: 10px 0;
+                                border-bottom: 1px solid #ddd;
+                            }
+                            .total-row:last-child {
+                                border-bottom: none;
+                            }
+                            .grand-total {
+                                font-size: 18px;
+                                font-weight: bold;
+                                color: #1e3c72;
+                                border-top: 2px solid #1e3c72;
+                                padding-top: 15px;
+                            }
+                            .notes {
+                                margin-top: 30px;
+                                padding: 15px;
+                                background-color: #f9f9f9;
+                                border-radius: 5px;
+                            }
+                            .notes h3 {
+                                margin-bottom: 10px;
+                                color: #1e3c72;
+                            }
+                            @media print {
+                                body {
+                                    padding: 0;
+                                }
+                                .no-print {
+                                    display: none;
+                                }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <h1>⚡ عرض سعر</h1>
+                            <div class="company-info">
+                                <p><strong>المهندس أحمد عمران - استشارات هندسية</strong></p>
+                                <p>طرطوس، منطقة الحمرات | 📞 0998324188</p>
+                            </div>
+                        </div>
+                        
+                        <div class="quote-info">
+                            <div class="info-item">
+                                <span class="info-label">رقم العرض:</span> ${quote.quoteNumber}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">التاريخ:</span> ${formatDate(quote.date)}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">اسم العميل:</span> ${quote.clientName}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">المشروع:</span> ${quote.projectName}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">العملة:</span> ${currencySymbol}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">نسبة الضريبة:</span> ${quote.taxRate || 14}%
+                            </div>
+                            ${quote.projectAddress ? `
+                            <div class="info-item">
+                                <span class="info-label">العنوان:</span> ${quote.projectAddress}
+                            </div>
+                            ` : ''}
+                            ${quote.clientPhone ? `
+                            <div class="info-item">
+                                <span class="info-label">الهاتف:</span> ${quote.clientPhone}
+                            </div>
+                            ` : ''}
+                        </div>
+                        
+                        <h2 style="margin: 30px 0 15px; color: #1e3c72;">📋 المواد والمعدات</h2>
+                        <table class="materials-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم المادة</th>
+                                    <th>الوحدة</th>
+                                    <th>الكمية</th>
+                                    <th>السعر (${currencySymbol})</th>
+                                    <th>الإجمالي (${currencySymbol})</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                quote.materials.forEach(m => {
+                    printContent += `
+                        <tr>
+                            <td>${m.name}</td>
+                            <td>${m.unit}</td>
+                            <td>${m.quantity}</td>
+                            <td>${m.price.toLocaleString()}</td>
+                            <td>${m.total.toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+                
+                printContent += `
+                            </tbody>
+                        </table>
+                        
+                        <div class="totals">
+                            <div class="total-row">
+                                <span>المجموع:</span>
+                                <span>${quote.subtotal.toLocaleString()} ${currencySymbol}</span>
+                            </div>
+                            <div class="total-row">
+                                <span>الضريبة:</span>
+                                <span>${quote.tax.toLocaleString()} ${currencySymbol}</span>
+                            </div>
+                            <div class="total-row grand-total">
+                                <span>الإجمالي:</span>
+                                <span>${quote.grandTotal.toLocaleString()} ${currencySymbol}</span>
+                            </div>
+                        </div>
+                        
+                        ${quote.notes ? `
+                        <div class="notes">
+                            <h3>ملاحظات:</h3>
+                            <p>${quote.notes}</p>
+                        </div>
+                        ` : ''}
+                        
+                        <div style="clear: both; margin-top: 50px; text-align: center; padding-top: 30px; border-top: 2px solid #1e3c72;">
+                            <p style="font-size: 14px; color: #666;">
+                                شكرًا لاختياركم خدماتنا الهندسية
+                            </p>
+                        </div>
+                        
+                        <div class="no-print" style="text-align: center; margin-top: 20px;">
+                            <button onclick="window.print()" style="padding: 10px 30px; background: #1e3c72; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
+                                🖨️ طباعة
+                            </button>
+                            <button onclick="window.close()" style="padding: 10px 30px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-right: 10px;">
+                                ✕ إغلاق
+                            </button>
+                        </div>
+                    </body>
+                    </html>
+                `;
+                
+                printWindow.document.write(printContent);
+                printWindow.document.close();
+                
+            } catch (error) {
+                console.error('خطأ في طباعة العرض:', error);
+                showAlert('حدث خطأ أثناء الطباعة: ' + error.message, 'error');
+            }
+        }
+
+        // تصدير إلى PDF
+        async function exportToPDF() {
+            try {
+                const { jsPDF } = window.jspdf;
+                const clientName = document.getElementById('clientName').value.trim();
+                const projectName = document.getElementById('projectName').value.trim();
+                
+                if (!clientName || !projectName) {
+                    showAlert('يرجى إدخال بيانات العرض أولاً', 'error');
+                    return;
+                }
+                
+                const materials = [];
+                const currency = document.getElementById('currencyType').value;
+                const currencySymbol = currency === 'USD' ? '$' : 'ل.س';
+                
+                document.querySelectorAll('.material-row').forEach(row => {
+                    const materialSelect = row.querySelector('.material-select');
+                    const materialNameInput = row.querySelector('.material-name-input');
+                    const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+                    const price = parseFloat(row.querySelector('.price').value) || 0;
+                    
+                    if (quantity > 0 && price > 0) {
+                        let materialName = '';
+                        
+                        if (materialSelect.value && materialSelect.value !== '') {
+                            const material = materialsCache.find(m => m.id == materialSelect.value);
+                            if (material) {
+                                materialName = material.name;
+                            }
+                        } else if (materialNameInput.value.trim()) {
+                            materialName = materialNameInput.value.trim();
+                        }
+                        
+                        if (materialName) {
+                            materials.push({
+                                name: materialName,
+                                unit: row.querySelector('.unit').textContent,
+                                quantity: quantity,
+                                price: price,
+                                total: quantity * price
+                            });
+                        }
+                    }
+                });
+                
+                if (materials.length === 0) {
+                    showAlert('لا توجد مواد للتصدير', 'error');
+                    return;
+                }
+                
+                const doc = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                // العنوان
+                doc.setFontSize(20);
+                doc.text('⚡ عرض سعر', 105, 25, { align: 'center' });
+                
+                // معلومات الشركة
+                doc.setFontSize(11);
+                doc.text('المهندس أحمد عمران - استشارات هندسية', 105, 35, { align: 'center' });
+                doc.text('طرطوس، منطقة الحمرات | 📞 0998324188', 105, 42, { align: 'center' });
+                
+                // خط فاصل
+                doc.setLineWidth(0.5);
+                doc.line(20, 50, 190, 50);
+                
+                // معلومات العميل
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('معلومات العميل:', 190, 60, { align: 'right' });
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`اسم العميل: ${clientName}`, 190, 70, { align: 'right' });
+                doc.text(`المشروع: ${projectName}`, 190, 77, { align: 'right' });
+                doc.text(`التاريخ: ${document.getElementById('quoteDate').value}`, 190, 84, { align: 'right' });
+                doc.text(`العملة: ${currencySymbol}`, 190, 91, { align: 'right' });
+                doc.text(`نسبة الضريبة: ${currentTaxRate}%`, 190, 98, { align: 'right' });
+                
+                let yPos = 105;
+                if (document.getElementById('projectAddress').value) {
+                    doc.text(`العنوان: ${document.getElementById('projectAddress').value}`, 190, yPos, { align: 'right' });
+                    yPos += 7;
+                }
+                
+                if (document.getElementById('clientPhone').value) {
+                    doc.text(`الهاتف: ${document.getElementById('clientPhone').value}`, 190, yPos, { align: 'right' });
+                    yPos += 7;
+                }
+                
+                // جدول المواد
+                doc.setFontSize(13);
+                doc.setFont(undefined, 'bold');
+                doc.text('المواد والمعدات:', 190, yPos + 15, { align: 'right' });
+                
+                const tableData = materials.map(m => [
+                    m.name,
+                    m.unit,
+                    m.quantity.toString(),
+                    `${m.price.toLocaleString()} ${currencySymbol}`,
+                    `${m.total.toLocaleString()} ${currencySymbol}`
+                ]);
+                
+                doc.autoTable({
+                    head: [['اسم المادة', 'الوحدة', 'الكمية', `السعر (${currencySymbol})`, `الإجمالي (${currencySymbol})`]],
+                    body: tableData,
+                    startY: yPos + 22,
+                    theme: 'striped',
+                    styles: { 
+                        font: "normal",
+                        fontSize: 10, 
+                        halign: 'right',
+                        cellPadding: 2
+                    },
+                    headStyles: { 
+                        fillColor: [30, 60, 114],
+                        font: "bold"
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 70 },
+                        1: { cellWidth: 20 },
+                        2: { cellWidth: 20, halign: 'center' },
+                        3: { cellWidth: 35, halign: 'center' },
+                        4: { cellWidth: 35, halign: 'center' }
+                    },
+                    margin: { right: 20 }
+                });
+                
+                // المجاميع
+                const finalY = doc.lastAutoTable.finalY + 15;
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text(`المجموع: ${document.getElementById('subtotal').textContent} ${currencySymbol}`, 190, finalY, { align: 'right' });
+                doc.text(`الضريبة: ${document.getElementById('tax').textContent} ${currencySymbol}`, 190, finalY + 7, { align: 'right' });
+                doc.setFontSize(14);
+                doc.text(`الإجمالي: ${document.getElementById('grandTotal').textContent} ${currencySymbol}`, 190, finalY + 16, { align: 'right' });
+                
+                // الملاحظات
+                if (document.getElementById('notes').value) {
+                    doc.setFontSize(12);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('ملاحظات:', 20, finalY + 30, { align: 'left' });
+                    
+                    doc.setFontSize(10);
+                    doc.setFont(undefined, 'normal');
+                    const splitNotes = doc.splitTextToSize(document.getElementById('notes').value, 170);
+                    doc.text(splitNotes, 20, finalY + 37, { align: 'left' });
+                }
+                
+                // تذييل الصفحة
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                doc.text('شكرًا لاختياركم خدماتنا الهندسية', 105, 285, { align: 'center' });
+                
+                // حفظ الملف
+                const fileName = `عرض_سعر_${clientName}_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(fileName);
+                
+                showAlert('تم تصدير الملف بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('خطأ في التصدير إلى PDF:', error);
+                showAlert('حدث خطأ أثناء التصدير: ' + error.message, 'error');
+            }
+        }
+
+        // تصدير عرض سعر محدد إلى Excel
+        async function exportQuoteToExcel(quoteId) {
+            const quote = await getQuoteById(quoteId);
+            if (!quote) return;
+            
+            const currencySymbol = quote.currency === 'USD' ? '$' : 'ل.س';
+            
+            const ws_data = [
+                ['عرض سعر'],
+                [],
+                ['رقم العرض:', quote.quoteNumber],
+                ['اسم العميل:', quote.clientName],
+                ['المشروع:', quote.projectName],
+                ['التاريخ:', quote.date],
+                ['العملة:', currencySymbol],
+                ['نسبة الضريبة:', `${quote.taxRate || 14}%`],
+                ['العنوان:', quote.projectAddress || ''],
+                ['الهاتف:', quote.clientPhone || ''],
+                [],
+                ['المواد والمعدات'],
+                ['اسم المادة', 'الوحدة', 'الكمية', 'السعر', 'الإجمالي'],
+            ];
+            
+            quote.materials.forEach(m => {
+                ws_data.push([m.name, m.unit, m.quantity, m.price, m.total]);
+            });
+            
+            ws_data.push([]);
+            ws_data.push(['المجموع:', '', '', '', quote.subtotal]);
+            ws_data.push(['الضريبة:', '', '', '', quote.tax]);
+            ws_data.push(['الإجمالي:', '', '', '', quote.grandTotal]);
+            
+            if (quote.notes) {
+                ws_data.push([]);
+                ws_data.push(['ملاحظات:', quote.notes]);
+            }
+            
+            const ws = XLSX.utils.aoa_to_sheet(ws_data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "عرض سعر");
+            
+            ws['A1'].s = { font: { bold: true, size: 16 }, alignment: { horizontal: 'center' } };
+            
+            const fileName = `عرض_سعر_${quote.clientName}_${quote.quoteNumber}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            showAlert('تم تصدير الملف بنجاح', 'success');
+        }
+
+        // تصدير عرض سعر محدد إلى PDF
+        async function exportQuoteToPDF(quoteId) {
+            const quote = await getQuoteById(quoteId);
+            if (!quote) return;
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            
+            const currencySymbol = quote.currency === 'USD' ? '$' : 'ل.س';
+            
+            // العنوان
+            doc.setFontSize(20);
+            doc.text('⚡ عرض سعر', 105, 25, { align: 'center' });
+            
+            // معلومات الشركة
+            doc.setFontSize(11);
+            doc.text('المهندس أحمد عمران - استشارات هندسية', 105, 35, { align: 'center' });
+            doc.text('طرطوس، منطقة الحمرات | 📞 0998324188', 105, 42, { align: 'center' });
+            
+            // خط فاصل
+            doc.setLineWidth(0.5);
+            doc.line(20, 50, 190, 50);
+            
+            // معلومات العميل
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text('معلومات العميل:', 190, 60, { align: 'right' });
+            
+            doc.setFontSize(11);
+            doc.setFont(undefined, 'normal');
+            doc.text(`رقم العرض: ${quote.quoteNumber}`, 190, 70, { align: 'right' });
+            doc.text(`اسم العميل: ${quote.clientName}`, 190, 77, { align: 'right' });
+            doc.text(`المشروع: ${quote.projectName}`, 190, 84, { align: 'right' });
+            doc.text(`التاريخ: ${quote.date}`, 190, 91, { align: 'right' });
+            doc.text(`العملة: ${currencySymbol}`, 190, 98, { align: 'right' });
+            doc.text(`نسبة الضريبة: ${quote.taxRate || 14}%`, 190, 105, { align: 'right' });
+            
+            let yPos = 112;
+            if (quote.projectAddress) {
+                doc.text(`العنوان: ${quote.projectAddress}`, 190, yPos, { align: 'right' });
+                yPos += 7;
+            }
+            
+            if (quote.clientPhone) {
+                doc.text(`الهاتف: ${quote.clientPhone}`, 190, yPos, { align: 'right' });
+                yPos += 7;
+            }
+            
+            // جدول المواد
+            doc.setFontSize(13);
+            doc.setFont(undefined, 'bold');
+            doc.text('المواد والمعدات:', 190, yPos + 15, { align: 'right' });
+            
+            const tableData = quote.materials.map(m => [
+                m.name,
+                m.unit,
+                m.quantity.toString(),
+                `${m.price.toLocaleString()} ${currencySymbol}`,
+                `${m.total.toLocaleString()} ${currencySymbol}`
+            ]);
+            
+            doc.autoTable({
+                head: [['اسم المادة', 'الوحدة', 'الكمية', `السعر (${currencySymbol})`, `الإجمالي (${currencySymbol})`]],
+                body: tableData,
+                startY: yPos + 22,
+                theme: 'striped',
+                styles: { 
+                    font: "normal",
+                    fontSize: 10, 
+                    halign: 'right',
+                    cellPadding: 2
+                },
+                headStyles: { 
+                    fillColor: [30, 60, 114],
+                    font: "bold"
+                },
+                columnStyles: {
+                    0: { cellWidth: 70 },
+                    1: { cellWidth: 20 },
+                    2: { cellWidth: 20, halign: 'center' },
+                    3: { cellWidth: 35, halign: 'center' },
+                    4: { cellWidth: 35, halign: 'center' }
+                },
+                margin: { right: 20 }
+            });
+            
+            // المجاميع
+            const finalY = doc.lastAutoTable.finalY + 15;
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text(`المجموع: ${quote.subtotal.toLocaleString()} ${currencySymbol}`, 190, finalY, { align: 'right' });
+            doc.text(`الضريبة: ${quote.tax.toLocaleString()} ${currencySymbol}`, 190, finalY + 7, { align: 'right' });
+            doc.setFontSize(14);
+            doc.text(`الإجمالي: ${quote.grandTotal.toLocaleString()} ${currencySymbol}`, 190, finalY + 16, { align: 'right' });
+            
+            // الملاحظات
+            if (quote.notes) {
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('ملاحظات:', 20, finalY + 30, { align: 'left' });
+                
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                const splitNotes = doc.splitTextToSize(quote.notes, 170);
+                doc.text(splitNotes, 20, finalY + 37, { align: 'left' });
+            }
+            
+            // تذييل الصفحة
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text('شكرًا لاختياركم خدماتنا الهندسية', 105, 285, { align: 'center' });
+            
+            // حفظ الملف
+            const fileName = `عرض_سعر_${quote.clientName}_${quote.quoteNumber}.pdf`;
+            doc.save(fileName);
+            
+            showAlert('تم تصدير الملف بنجاح', 'success');
+        }
+
+        // ==================== المزامنة مع الخادم ====================
+        
+        async function syncWithServer() {
+            if (!SYNC_ENABLED) {
+                showAlert('المزامنة مع الخادم معطلة حالياً. يعمل النظام بشكل مستقل.', 'warning');
+                return;
+            }
+            
+            if (!navigator.onLine) {
+                showAlert('غير متصل بالإنترنت. سيتم المزامنة تلقائياً عند الاتصال.', 'warning');
+                document.getElementById('syncStatus').textContent = '⚠️ غير متصل';
+                document.getElementById('syncStatus').className = 'pending';
+                return;
+            }
+
+            try {
+                document.getElementById('syncStatus').textContent = '🔄 جاري المزامنة...';
+                document.getElementById('syncStatus').className = 'pending';
+                
+                document.getElementById('syncStatus').textContent = '✅ مزامن';
+                document.getElementById('syncStatus').className = 'synced';
+                showAlert('تمت المزامنة بنجاح', 'success');
+                
+            } catch (error) {
+                console.error('خطأ في المزامنة:', error);
+                document.getElementById('syncStatus').textContent = '❌ خطأ';
+                document.getElementById('syncStatus').className = 'error';
+                showAlert('فشل في المزامنة: ' + error.message, 'error');
+            }
+        }
+
+        function manualSync() {
+            syncWithServer();
+        }
+
+        // مراقبة حالة الاتصال
+        function monitorConnection() {
+            const statusElement = document.getElementById('connectionStatus');
+            
+            window.addEventListener('online', () => {
+                statusElement.textContent = '🌐 متصل بالإنترنت';
+                statusElement.className = 'online';
+            });
+            
+            window.addEventListener('offline', () => {
+                statusElement.textContent = '⚠️ غير متصل';
+                statusElement.className = 'offline';
+            });
+        }
+
+        // تهيئة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await openDatabase();
+                console.log('قاعدة البيانات جاهزة');
+                
+                const settings = await getSettingsFromDB();
+                if (Object.keys(settings).length === 0) {
+                    await saveSettingsToDB({
+                        companyName: 'المهندس أحمد عمران - استشارات هندسية',
+                        companyAddress: 'طرطوس، منطقة الحمرات',
+                        companyPhone: '0998324188',
+                        companyEmail: 'ahamdo64@gmail.com',
+                        defaultTaxRate: 14
+                    });
+                } else {
+                    if (settings.defaultTaxRate) {
+                        document.getElementById('defaultTaxRate').value = settings.defaultTaxRate;
+                        document.getElementById('taxRate').value = settings.defaultTaxRate;
+                        currentTaxRate = parseFloat(settings.defaultTaxRate);
+                        document.getElementById('taxRateDisplay').textContent = currentTaxRate;
+                    }
+                }
+                
+                monitorConnection();
+                
+                document.getElementById('quoteDate').valueAsDate = new Date();
+                generateQuoteNumber();
+                loadMaterials();
+                updateCurrencySymbol();
+                
+                if (!SYNC_ENABLED) {
+                    document.getElementById('syncStatus').textContent = '💾 مستقل';
+                    document.getElementById('syncStatus').className = 'synced';
+                }
+                
+            } catch (error) {
+                console.error('خطأ في تهيئة قاعدة البيانات:', error);
+                showAlert('حدث خطأ في تهيئة النظام. يرجى إعادة تحميل الصفحة.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

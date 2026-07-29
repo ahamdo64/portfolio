@@ -1,0 +1,3955 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏋️ إدارة النادي الرياضي - Power Gym</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap');
+
+  :root {
+    --primary: #e74c3c;
+    --primary-dark: #c0392b;
+    --secondary: #2c3e50;
+    --accent: #f39c12;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+    --info: #3498db;
+    --dark: #1a1a2e;
+    --darker: #16213e;
+    --card-bg: #0f3460;
+    --text: #e0e0e0;
+    --text-light: #b0b0b0;
+    --gold: #f1c40f;
+    --gradient1: linear-gradient(135deg, #e74c3c, #f39c12);
+    --gradient2: linear-gradient(135deg, #3498db, #2ecc71);
+    --gradient3: linear-gradient(135deg, #9b59b6, #e74c3c);
+    --gradient4: linear-gradient(135deg, #1abc9c, #3498db);
+    --gradient5: linear-gradient(135deg, #e67e22, #e74c3c);
+    --shadow: 0 10px 40px rgba(0,0,0,0.3);
+    --shadow-sm: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ============ LOCK SCREEN ============ */
+  .lock-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .lock-screen.show {
+    display: flex;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .lock-container {
+    background: linear-gradient(135deg, var(--darker), var(--card-bg));
+    border-radius: 24px;
+    padding: 35px 30px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+    animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .lock-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--gradient1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin: 0 auto 20px;
+    box-shadow: 0 10px 40px rgba(231, 76, 60, 0.4);
+    animation: pulse 2s infinite;
+  }
+
+  .lock-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  .lock-subtitle {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 25px;
+    line-height: 1.6;
+  }
+
+  .lock-subtitle .counter-badge {
+    display: inline-block;
+    background: var(--gradient1);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 12px;
+    margin: 0 3px;
+  }
+
+  .password-input-wrapper {
+    position: relative;
+    margin-bottom: 15px;
+  }
+
+  .password-input {
+    width: 100%;
+    padding: 14px 50px 14px 18px;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .password-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(231, 76, 60, 0.05);
+    box-shadow: 0 0 20px rgba(231, 76, 60, 0.2);
+  }
+
+  .password-toggle {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+  }
+
+  .lock-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--gradient1);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 25px rgba(231, 76, 60, 0.4);
+  }
+
+  .lock-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(231, 76, 60, 0.6);
+  }
+
+  .lock-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .lock-error {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+    min-height: 18px;
+  }
+
+  .lock-footer {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 11px;
+    color: var(--text-light);
+  }
+
+  .lock-footer .dev-name {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .shake {
+    animation: shake 0.5s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+
+  /* ============ DEVICE FRAME ============ */
+  .device-frame {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .device-frame.laptop-mode { max-width: 1400px; padding: 15px; }
+
+  .device-frame.mobile-mode {
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    background: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ============ DEVICE TOGGLE ============ */
+  .device-toggle {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+    background: rgba(15, 52, 96, 0.95);
+    padding: 4px 8px;
+    border-radius: 50px;
+    z-index: 10000;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .toggle-btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-light);
+    background: transparent;
+  }
+
+  .toggle-btn.active {
+    background: var(--gradient1);
+    color: white;
+    box-shadow: 0 4px 20px rgba(231, 76, 60, 0.4);
+  }
+
+  .toggle-btn:hover:not(.active) {
+    background: rgba(255,255,255,0.1);
+    color: white;
+  }
+
+  .toggle-btn .icon { font-size: 14px; }
+
+  /* ============ OPEN COUNTER BADGE ============ */
+  .open-counter-badge {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: rgba(15, 52, 96, 0.95);
+    color: var(--text-light);
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 700;
+    z-index: 9999;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .open-counter-badge .count-num {
+    background: var(--gradient1);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 10px;
+  }
+
+  /* ============ APP LAYOUT ============ */
+  .app-content { display: flex; min-height: 100vh; }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar {
+    width: 240px;
+    background: linear-gradient(180deg, #0f3460 0%, #16213e 100%);
+    position: fixed;
+    right: 0;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+    border-left: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 18px 15px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(243, 156, 18, 0.1));
+  }
+
+  .logo {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: var(--gradient1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 8px;
+    box-shadow: 0 8px 30px rgba(231, 76, 60, 0.4);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .sidebar-header h2 {
+    font-size: 15px;
+    font-weight: 800;
+    background: var(--gradient1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .sidebar-header p {
+    font-size: 10px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  .nav-menu { padding: 10px 8px; list-style: none; }
+
+  .nav-item { margin-bottom: 2px; }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 12px;
+    border: 1px solid transparent;
+  }
+
+  .nav-link:hover {
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border-color: rgba(255,255,255,0.05);
+  }
+
+  .nav-link.active {
+    background: var(--gradient1);
+    color: white;
+    box-shadow: 0 5px 20px rgba(231, 76, 60, 0.3);
+  }
+
+  .nav-link .icon { font-size: 15px; width: 20px; text-align: center; }
+
+  .nav-section-title {
+    font-size: 9px;
+    color: var(--text-light);
+    padding: 10px 12px 4px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+
+  /* ============ MAIN CONTENT ============ */
+  .main-content {
+    flex: 1;
+    margin-right: 240px;
+    padding: 15px;
+    transition: all 0.3s ease;
+    padding-top: 55px;
+  }
+
+  /* ============ PAGE HEADER ============ */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .page-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+  }
+
+  .page-header h2 span {
+    display: block;
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .mobile-menu-btn {
+    display: none !important;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--gradient1);
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ============ BUTTONS ============ */
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn-primary { background: var(--gradient1); color: white; box-shadow: 0 5px 20px rgba(231, 76, 60, 0.3); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(231, 76, 60, 0.5); }
+  .btn-success { background: var(--gradient2); color: white; box-shadow: 0 5px 20px rgba(39, 174, 96, 0.3); }
+  .btn-success:hover { transform: translateY(-2px); }
+  .btn-warning { background: var(--gradient5); color: white; }
+  .btn-info { background: var(--gradient4); color: white; }
+  .btn-sm { padding: 6px 12px; font-size: 11px; border-radius: 6px; }
+  .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+  .btn-outline { background: transparent; border: 2px solid rgba(255,255,255,0.2); color: var(--text); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ============ STATS GRID ============ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, var(--darker), var(--card-bg));
+    border-radius: 12px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 3px;
+  }
+
+  .stat-card:nth-child(1)::before { background: var(--gradient1); }
+  .stat-card:nth-child(2)::before { background: var(--gradient2); }
+  .stat-card:nth-child(3)::before { background: var(--gradient4); }
+  .stat-card:nth-child(4)::before { background: var(--gradient3); }
+
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .stat-card:nth-child(1) .stat-icon { background: rgba(231, 76, 60, 0.15); }
+  .stat-card:nth-child(2) .stat-icon { background: rgba(46, 204, 113, 0.15); }
+  .stat-card:nth-child(3) .stat-icon { background: rgba(52, 152, 219, 0.15); }
+  .stat-card:nth-child(4) .stat-icon { background: rgba(243, 156, 18, 0.15); }
+
+  .stat-number { font-size: 22px; font-weight: 900; color: white; line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--text-light); margin-top: 2px; font-weight: 600; }
+
+  .stat-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    margin-top: 5px;
+    padding: 2px 6px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+
+  .stat-change.up { background: rgba(39, 174, 96, 0.15); color: #27ae60; }
+  .stat-change.down { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+
+  /* ============ CARDS ============ */
+  .card {
+    background: linear-gradient(135deg, var(--darker), var(--card-bg));
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.3s ease;
+  }
+
+  .card:hover { border-color: rgba(255,255,255,0.1); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ============ FORMS ============ */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { margin-bottom: 0; }
+  .form-group.full-width { grid-column: 1 / -1; }
+
+  .form-label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+
+  .form-label .required { color: var(--primary); }
+
+  .form-control {
+    width: 100%;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: rgba(231, 76, 60, 0.05);
+    box-shadow: 0 0 10px rgba(231, 76, 60, 0.1);
+  }
+
+  .form-control::placeholder { color: rgba(255,255,255,0.25); }
+
+  select.form-control {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e74c3c'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 8px center;
+    background-size: 16px;
+    padding-left: 28px;
+  }
+
+  select.form-control option { background: var(--darker); color: white; }
+  textarea.form-control { resize: vertical; min-height: 50px; }
+
+  /* ============ SUBSCRIPTION TYPE SELECTOR ============ */
+  .subscription-types {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .sub-type-card {
+    padding: 10px 6px;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    transition: all 0.3s ease;
+  }
+
+  .sub-type-card:hover {
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+  }
+
+  .sub-type-card.selected {
+    border-color: var(--primary);
+    background: rgba(231, 76, 60, 0.1);
+    box-shadow: 0 5px 25px rgba(231, 76, 60, 0.2);
+  }
+
+  .sub-type-card .sub-icon { font-size: 18px; margin-bottom: 3px; }
+  .sub-type-card .sub-name { font-size: 11px; font-weight: 700; color: white; margin-bottom: 2px; }
+  .sub-type-card .sub-price { font-size: 10px; font-weight: 900; color: var(--accent); }
+
+  /* ============ TABLE ============ */
+  .table-container {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .members-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .members-table thead { background: rgba(231, 76, 60, 0.1); }
+
+  .members-table th {
+    padding: 10px 8px;
+    text-align: right;
+    font-weight: 800;
+    color: var(--accent);
+    font-size: 10px;
+    white-space: nowrap;
+    border-bottom: 2px solid rgba(231, 76, 60, 0.2);
+  }
+
+  .members-table td {
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    white-space: nowrap;
+  }
+
+  .members-table tbody tr { transition: all 0.2s ease; }
+  .members-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  .member-name-cell { display: flex; align-items: center; gap: 8px; }
+
+  .member-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 11px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .badge-active { background: rgba(39, 174, 96, 0.15); color: #2ecc71; border: 1px solid rgba(39, 174, 96, 0.3); }
+  .badge-expired { background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.3); }
+  .badge-soon { background: rgba(243, 156, 18, 0.15); color: #f39c12; border: 1px solid rgba(243, 156, 18, 0.3); }
+
+  .badge-daily { background: rgba(52, 152, 219, 0.15); color: #3498db; border: 1px solid rgba(52, 152, 219, 0.3); }
+  .badge-weekly { background: rgba(155, 89, 182, 0.15); color: #9b59b6; border: 1px solid rgba(155, 89, 182, 0.3); }
+  .badge-monthly { background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.3); }
+  .badge-yearly { background: rgba(241, 196, 15, 0.15); color: #f1c40f; border: 1px solid rgba(241, 196, 15, 0.3); }
+  .badge-private { background: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.3); }
+
+  .action-btns { display: flex; gap: 3px; }
+
+  .action-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s ease;
+  }
+
+  .action-btn:hover { transform: scale(1.1); }
+  .action-btn.view { background: rgba(52, 152, 219, 0.15); color: #3498db; }
+  .action-btn.edit { background: rgba(243, 156, 18, 0.15); color: #f39c12; }
+  .action-btn.delete { background: rgba(231, 76, 60, 0.15); color: #e74c3c; }
+  .action-btn.pay { background: rgba(46, 204, 113, 0.15); color: #2ecc71; }
+
+  /* ============ MODAL ============ */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    z-index: 10001;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal {
+    background: linear-gradient(135deg, var(--darker), #0a1628);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+    animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: var(--darker);
+    z-index: 10;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .modal-header h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(231, 76, 60, 0.1);
+    border: none;
+    color: var(--primary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .modal-close:hover { background: var(--primary); color: white; }
+  .modal-body { padding: 15px 20px; }
+
+  .modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    gap: 6px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* ============ MEMBER DETAIL ============ */
+  .member-detail-header {
+    text-align: center;
+    padding: 18px;
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(243, 156, 18, 0.05));
+    border-radius: 12px;
+    margin-bottom: 15px;
+  }
+
+  .member-detail-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: var(--gradient1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    margin: 0 auto 10px;
+    box-shadow: 0 10px 40px rgba(231, 76, 60, 0.3);
+  }
+
+  .member-detail-name { font-size: 18px; font-weight: 800; color: white; }
+  .member-detail-id { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .detail-item {
+    padding: 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .detail-item .label {
+    font-size: 9px;
+    color: var(--text-light);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .detail-item .value { font-size: 13px; font-weight: 800; color: white; }
+  .detail-item.full { grid-column: 1 / -1; }
+
+  .dues-section {
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(231, 76, 60, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(231, 76, 60, 0.15);
+  }
+
+  .dues-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dues-amount { font-size: 20px; font-weight: 900; color: var(--primary); }
+
+  .payment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .payment-item:last-child { border-bottom: none; }
+
+  /* ============ SEARCH & FILTER ============ */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+
+  .search-input-wrapper { flex: 1; min-width: 180px; position: relative; }
+
+  .search-input-wrapper .search-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--text-light);
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 8px 32px 8px 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 15px rgba(231, 76, 60, 0.1);
+  }
+
+  .filter-select {
+    padding: 8px 28px 8px 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e74c3c'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 8px center;
+    background-size: 16px;
+    min-width: 120px;
+  }
+
+  .filter-select option { background: var(--darker); }
+
+  /* ============ CHART ============ */
+  .chart-container { padding: 10px 0; }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 160px;
+    padding: 0 5px;
+  }
+
+  .bar-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    max-width: 40px;
+    border-radius: 6px 6px 0 0;
+    transition: all 0.5s ease;
+    position: relative;
+    cursor: pointer;
+    min-height: 10px;
+  }
+
+  .bar:hover { opacity: 0.8; }
+
+  .bar-label { margin-top: 6px; font-size: 9px; color: var(--text-light); font-weight: 700; }
+
+  .bar-value {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 800;
+    color: white;
+    white-space: nowrap;
+  }
+
+  /* ============ QUICK STATS ============ */
+  .quick-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+
+  .quick-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .quick-stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .quick-stat-info .qs-value { font-size: 16px; font-weight: 900; color: white; }
+  .quick-stat-info .qs-label { font-size: 9px; color: var(--text-light); }
+
+  /* ============ EMPTY STATE ============ */
+  .empty-state { text-align: center; padding: 40px 15px; }
+  .empty-state .icon { font-size: 50px; margin-bottom: 10px; opacity: 0.3; }
+  .empty-state h3 { font-size: 16px; color: white; margin-bottom: 6px; }
+  .empty-state p { color: var(--text-light); font-size: 12px; }
+
+  /* ============ NOTIFICATIONS ============ */
+  .notification-list { list-style: none; }
+
+  .notification-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    align-items: center;
+  }
+
+  .notification-item:hover { background: rgba(255,255,255,0.05); }
+
+  .notification-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .notification-content { flex: 1; min-width: 0; }
+  .notification-content h4 { font-size: 12px; font-weight: 700; color: white; margin-bottom: 2px; }
+  .notification-content p { font-size: 10px; color: var(--text-light); }
+  .notification-time { font-size: 9px; color: var(--text-light); white-space: nowrap; margin-right: auto; }
+
+  /* ============ TOAST ============ */
+  .toast-container {
+    position: fixed;
+    top: 55px;
+    left: 10px;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .toast {
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: toastIn 0.4s ease, toastOut 0.4s ease 2.6s;
+    box-shadow: var(--shadow);
+    font-family: 'Cairo', sans-serif;
+    min-width: 220px;
+    max-width: 320px;
+  }
+
+  .toast.success { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+  .toast.error { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .toast.warning { background: linear-gradient(135deg, #f39c12, #e67e22); }
+  .toast.info { background: linear-gradient(135deg, #3498db, #2980b9); }
+
+  @keyframes toastIn {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes toastOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(-100%); opacity: 0; }
+  }
+
+  /* ============ PAGE SECTIONS ============ */
+  .page-section { display: none; }
+
+  .page-section.active {
+    display: block;
+    animation: fadeInSection 0.4s ease;
+  }
+
+  @keyframes fadeInSection {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ PROGRESS BAR ============ */
+  .progress-bar {
+    height: 5px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1s ease;
+  }
+
+  /* ============ SETTINGS ============ */
+  .settings-group { margin-bottom: 15px; }
+
+  .settings-group h4 {
+    font-size: 14px;
+    color: white;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .setting-info h5 { font-size: 12px; color: white; margin-bottom: 2px; }
+  .setting-info p { font-size: 10px; color: var(--text-light); }
+
+  .toggle-switch {
+    width: 40px;
+    height: 22px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch.active { background: var(--success); }
+
+  .toggle-switch::after {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .toggle-switch.active::after { right: 20px; }
+
+  .price-input-wrapper { position: relative; }
+
+  .price-input-wrapper .currency {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 11px;
+  }
+
+  .price-input-wrapper .form-control { padding-left: 40px; }
+
+  /* ============ REPORTS ============ */
+  .report-card {
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .report-card:hover { background: rgba(255,255,255,0.06); transform: translateY(-3px); }
+  .report-card .report-icon { font-size: 28px; margin-bottom: 6px; }
+  .report-card h4 { font-size: 13px; color: white; margin-bottom: 3px; }
+  .report-card p { font-size: 10px; color: var(--text-light); }
+
+  .reports-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* ============ SIDEBAR OVERLAY ============ */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+  }
+
+  .sidebar-overlay.show { display: block; }
+
+  /* ============ DEVELOPER BADGE ============ */
+  .developer-badge {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.9), rgba(243, 156, 18, 0.9));
+    color: white;
+    padding: 6px 12px;
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 700;
+    box-shadow: 0 5px 25px rgba(231, 76, 60, 0.4);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .developer-badge:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(231, 76, 60, 0.6);
+  }
+
+  .developer-badge .dev-icon {
+    font-size: 12px;
+    animation: sparkle 2s infinite;
+  }
+
+  @keyframes sparkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.2) rotate(10deg); }
+  }
+
+  /* ============ DATABASE ACTIONS ============ */
+  .db-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .db-action-card {
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 2px solid rgba(255,255,255,0.08);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .db-action-card:hover {
+    border-color: var(--primary);
+    background: rgba(231, 76, 60, 0.05);
+    transform: translateY(-3px);
+  }
+
+  .db-action-card .db-icon { font-size: 32px; margin-bottom: 6px; }
+  .db-action-card h4 { font-size: 13px; color: white; margin-bottom: 3px; }
+  .db-action-card p { font-size: 10px; color: var(--text-light); }
+
+  /* ============ SECURITY INFO BOX ============ */
+  .security-info {
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(243, 156, 18, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(243, 156, 18, 0.2);
+  }
+
+  .security-info h5 {
+    color: var(--accent);
+    font-size: 12px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .security-info p {
+    color: var(--text-light);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .security-info .highlight {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  /* ============ MOBILE RESPONSIVE ============ */
+  @media (max-width: 768px) {
+    .lock-container { padding: 25px 20px; }
+    .lock-icon { width: 65px; height: 65px; font-size: 32px; }
+    .lock-title { font-size: 18px; }
+    .lock-subtitle { font-size: 12px; }
+    .password-input { font-size: 16px; padding: 12px 45px 12px 15px; letter-spacing: 6px; }
+
+    .device-toggle { top: 8px; padding: 3px 6px; }
+    .toggle-btn { padding: 5px 10px; font-size: 10px; gap: 3px; }
+    .toggle-btn .icon { font-size: 12px; }
+
+    .open-counter-badge {
+      top: 8px;
+      right: 8px;
+      padding: 4px 8px;
+      font-size: 9px;
+    }
+
+    .sidebar {
+      transform: translateX(100%);
+      width: 230px;
+    }
+
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-header { padding: 15px 12px; }
+    .logo { width: 45px; height: 45px; font-size: 22px; margin-bottom: 6px; }
+    .sidebar-header h2 { font-size: 13px; }
+    .sidebar-header p { font-size: 9px; }
+
+    .nav-menu { padding: 8px 6px; }
+    .nav-link { padding: 8px 10px; font-size: 11px; gap: 6px; }
+    .nav-link .icon { font-size: 13px; width: 18px; }
+    .nav-section-title { font-size: 8px; padding: 8px 10px 4px; }
+
+    .main-content {
+      margin-right: 0 !important;
+      padding: 10px;
+      padding-top: 50px;
+    }
+
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+    }
+
+    .page-header h2 { font-size: 16px; }
+    .page-header h2 span { font-size: 10px; }
+
+    .mobile-menu-btn { display: flex !important; }
+
+    .header-actions { width: 100%; }
+    .header-actions .btn { flex: 1; justify-content: center; padding: 7px 10px; font-size: 10px; }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card { padding: 10px; }
+    .stat-icon { width: 30px; height: 30px; font-size: 15px; margin-bottom: 6px; }
+    .stat-number { font-size: 18px; }
+    .stat-label { font-size: 9px; }
+    .stat-change { font-size: 8px; padding: 2px 5px; }
+
+    .quick-stats {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .quick-stat { padding: 8px; gap: 8px; }
+    .quick-stat-icon { width: 28px; height: 28px; font-size: 13px; }
+    .quick-stat-info .qs-value { font-size: 14px; }
+    .quick-stat-info .qs-label { font-size: 8px; }
+
+    .card { padding: 10px; margin-bottom: 10px; }
+    .card-title { font-size: 13px; }
+
+    .form-grid { grid-template-columns: 1fr; gap: 8px; }
+
+    .subscription-types {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
+    .sub-type-card { padding: 8px 5px; }
+    .sub-type-card .sub-icon { font-size: 16px; margin-bottom: 2px; }
+    .sub-type-card .sub-name { font-size: 10px; }
+    .sub-type-card .sub-price { font-size: 9px; }
+
+    .search-bar { gap: 6px; margin-bottom: 10px; }
+    .search-input { padding: 7px 28px 7px 10px; font-size: 11px; }
+    .search-input-wrapper .search-icon { font-size: 12px; right: 10px; }
+    .filter-select { padding: 7px 24px 7px 10px; font-size: 11px; min-width: 100%; }
+
+    .members-table { font-size: 10px; }
+    .members-table th { padding: 6px 5px; font-size: 9px; }
+    .members-table td { padding: 6px 5px; }
+    .member-avatar { width: 26px; height: 26px; font-size: 9px; border-radius: 6px; }
+    .badge { padding: 2px 6px; font-size: 8px; }
+    .action-btn { width: 22px; height: 22px; font-size: 10px; }
+
+    .modal { max-width: 100%; border-radius: 12px; }
+    .modal-header { padding: 12px 15px; }
+    .modal-header h3 { font-size: 14px; }
+    .modal-body { padding: 12px 15px; }
+    .modal-footer { padding: 10px 15px; }
+
+    .member-detail-avatar { width: 55px; height: 55px; font-size: 22px; }
+    .member-detail-name { font-size: 15px; }
+    .detail-grid { grid-template-columns: 1fr; gap: 6px; }
+    .detail-item .value { font-size: 12px; }
+
+    .dues-amount { font-size: 18px; }
+
+    .reports-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .report-card { padding: 10px; }
+    .report-card .report-icon { font-size: 22px; }
+    .report-card h4 { font-size: 11px; }
+    .report-card p { font-size: 9px; }
+
+    .db-actions { grid-template-columns: 1fr; }
+    .db-action-card { padding: 12px; }
+    .db-action-card .db-icon { font-size: 24px; }
+
+    .developer-badge {
+      bottom: 8px;
+      left: 8px;
+      padding: 5px 10px;
+      font-size: 9px;
+    }
+
+    .developer-badge .dev-icon { font-size: 11px; }
+
+    .bar-chart { gap: 5px; height: 120px; }
+    .bar-value { font-size: 8px; top: -15px; }
+    .bar-label { font-size: 8px; }
+
+    .notification-item { padding: 8px; gap: 8px; }
+    .notification-icon { width: 28px; height: 28px; font-size: 12px; }
+    .notification-content h4 { font-size: 11px; }
+    .notification-content p { font-size: 9px; }
+    .notification-time { font-size: 8px; }
+
+    .btn { padding: 7px 12px; font-size: 11px; }
+    .btn-sm { padding: 5px 9px; font-size: 10px; }
+
+    .toast-container { top: 48px; left: 8px; right: 8px; }
+    .toast { min-width: auto; max-width: 100%; font-size: 11px; padding: 8px 12px; }
+
+    .form-control { padding: 7px 8px; font-size: 11px; }
+    .form-label { font-size: 10px; margin-bottom: 3px; }
+  }
+
+  @media (max-width: 400px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .subscription-types { grid-template-columns: 1fr; }
+    .reports-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ============ SCROLLBAR ============ */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+  ::-webkit-scrollbar-thumb { background: rgba(231, 76, 60, 0.3); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(231, 76, 60, 0.5); }
+
+  /* ============ PRINT ============ */
+  @media print {
+    .sidebar, .device-toggle, .header-actions, .action-btns, .toast-container, .developer-badge, .open-counter-badge, .lock-screen { display: none !important; }
+    .main-content { margin: 0 !important; padding: 10px !important; }
+    body { background: white; color: black; }
+    .card, .stat-card { border: 1px solid #ddd; background: white; }
+    .stat-number, .card-title, .page-header h2 { color: black; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOCK SCREEN ============ -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-container" id="lockContainer">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">التطبيق محمي بكلمة سر</div>
+    <div class="lock-subtitle">
+      لقد فتحت التطبيق <span class="counter-badge" id="lockCounterBadge">3</span> مرات<br>
+      يرجى إدخال كلمة السر للمتابعة
+    </div>
+    <div class="password-input-wrapper">
+      <input type="password" class="password-input" id="lockPasswordInput" placeholder="••••" maxlength="20" autocomplete="off">
+      <button class="password-toggle" onclick="toggleLockPasswordVisibility()" id="lockPasswordToggle">👁️</button>
+    </div>
+    <button class="lock-btn" onclick="verifyPassword()">🔓 فتح التطبيق</button>
+    <div class="lock-error" id="lockError"></div>
+    <div class="lock-footer">
+      تم التطوير بواسطة <span class="dev-name">أحمد عمران</span>
+    </div>
+  </div>
+</div>
+
+<!-- Device Toggle -->
+<div class="device-toggle">
+  <button class="toggle-btn active" onclick="setDevice('laptop')" id="laptopBtn">
+    <span class="icon">💻</span>
+    <span>لاب توب</span>
+  </button>
+  <button class="toggle-btn" onclick="setDevice('mobile')" id="mobileBtn">
+    <span class="icon">📱</span>
+    <span>موبايل</span>
+  </button>
+</div>
+
+<!-- Open Counter Badge -->
+<div class="open-counter-badge" id="openCounterBadge">
+  <span>🔑</span>
+  <span>الفتحة:</span>
+  <span class="count-num" id="openCountDisplay">0/3</span>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Main App -->
+<div class="device-frame laptop-mode" id="deviceFrame">
+  <div class="app-content">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">🏋️</div>
+        <h2>POWER GYM</h2>
+        <p>نظام إدارة النادي</p>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-section-title">الرئيسية</li>
+        <li class="nav-item">
+          <div class="nav-link active" onclick="navigateTo('dashboard', this)">
+            <span class="icon">📊</span>
+            لوحة التحكم
+          </div>
+        </li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('register', this)">
+            <span class="icon">➕</span>
+            تسجيل عضو
+          </div>
+        </li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('members', this)">
+            <span class="icon">👥</span>
+            الأعضاء
+          </div>
+        </li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('attendance', this)">
+            <span class="icon">📅</span>
+            الحضور
+          </div>
+        </li>
+
+        <li class="nav-section-title">المالية</li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('payments', this)">
+            <span class="icon">💰</span>
+            المدفوعات
+          </div>
+        </li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('dues', this)">
+            <span class="icon">📋</span>
+            الاستحقاقات
+          </div>
+        </li>
+
+        <li class="nav-section-title">التقارير</li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('reports', this)">
+            <span class="icon">📈</span>
+            التقارير
+          </div>
+        </li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('notifications', this)">
+            <span class="icon">🔔</span>
+            الإشعارات
+            <span style="margin-right:auto;background:var(--primary);color:white;padding:1px 6px;border-radius:10px;font-size:9px;" id="notifBadge">0</span>
+          </div>
+        </li>
+
+        <li class="nav-section-title">النظام</li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('database', this)">
+            <span class="icon">💾</span>
+            قاعدة البيانات
+          </div>
+        </li>
+        <li class="nav-item">
+          <div class="nav-link" onclick="navigateTo('settings', this)">
+            <span class="icon">⚙️</span>
+            الإعدادات
+          </div>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ====== DASHBOARD ====== -->
+      <div class="page-section active" id="page-dashboard">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              لوحة التحكم
+              <span>مرحباً بك - <span id="currentDate"></span></span>
+            </h2>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="navigateTo('register', document.querySelectorAll('.nav-link')[1])">
+              ➕ <span class="btn-text">عضو جديد</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-number" id="totalMembers">0</div>
+            <div class="stat-label">إجمالي الأعضاء</div>
+            <div class="stat-change up">↑ <span id="newMembersMonth">0</span> هذا الشهر</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-number" id="activeMembers">0</div>
+            <div class="stat-label">اشتراكات نشطة</div>
+            <div class="stat-change up">↑ فعّال</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-number" id="expiringSoon">0</div>
+            <div class="stat-label">تنتهي قريباً</div>
+            <div class="stat-change down">خلال 7 أيام</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-number" id="totalRevenue">0</div>
+            <div class="stat-label">الإيرادات (ل.س)</div>
+            <div class="stat-change up">↑ هذا الشهر</div>
+          </div>
+        </div>
+
+        <div class="quick-stats">
+          <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(52,152,219,0.15);">📅</div>
+            <div class="quick-stat-info">
+              <div class="qs-value" id="dailySubs">0</div>
+              <div class="qs-label">يومي</div>
+            </div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(155,89,182,0.15);">📆</div>
+            <div class="quick-stat-info">
+              <div class="qs-value" id="weeklySubs">0</div>
+              <div class="qs-label">أسبوعي</div>
+            </div>
+          </div>
+          <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(46,204,113,0.15);">🗓️</div>
+            <div class="quick-stat-info">
+              <div class="qs-value" id="monthlySubs">0</div>
+              <div class="qs-label">شهري</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;" class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📊 الإيرادات الشهرية</div>
+            </div>
+            <div class="chart-container">
+              <div class="bar-chart" id="revenueChart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🕐 آخر التسجيلات</div>
+            </div>
+            <div id="recentMembers"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== REGISTER ====== -->
+      <div class="page-section" id="page-register">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              ➕ تسجيل عضو جديد
+              <span>أدخل بيانات العضو واختر نوع الاشتراك</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📝 البيانات الشخصية</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">الاسم الكامل <span class="required">*</span></label>
+              <input type="text" class="form-control" id="memberName" placeholder="الاسم الكامل">
+            </div>
+            <div class="form-group">
+              <label class="form-label">رقم الهاتف <span class="required">*</span></label>
+              <input type="tel" class="form-control" id="memberPhone" placeholder="09XXXXXXXX">
+            </div>
+            <div class="form-group">
+              <label class="form-label">العمر</label>
+              <input type="number" class="form-control" id="memberAge" placeholder="العمر" min="10" max="80">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الجنس</label>
+              <select class="form-control" id="memberGender">
+                <option value="male">ذكر</option>
+                <option value="female">أنثى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الوزن (كغ)</label>
+              <input type="number" class="form-control" id="memberWeight" placeholder="الوزن">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الطول (سم)</label>
+              <input type="number" class="form-control" id="memberHeight" placeholder="الطول">
+            </div>
+            <div class="form-group">
+              <label class="form-label">البريد الإلكتروني</label>
+              <input type="email" class="form-control" id="memberEmail" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">جهة اتصال طارئ</label>
+              <input type="tel" class="form-control" id="emergencyContact" placeholder="رقم هاتف">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">الحالة الصحية</label>
+              <textarea class="form-control" id="healthNotes" placeholder="أي حالات صحية..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎫 نوع الاشتراك</div>
+          </div>
+
+          <div class="subscription-types" id="subTypeSelector">
+            <div class="sub-type-card" onclick="selectSubType('daily', this)" data-price="5000">
+              <div class="sub-icon">📅</div>
+              <div class="sub-name">يومي</div>
+              <div class="sub-price">5,000 ل.س</div>
+            </div>
+            <div class="sub-type-card" onclick="selectSubType('weekly', this)" data-price="25000">
+              <div class="sub-icon">📆</div>
+              <div class="sub-name">أسبوعي</div>
+              <div class="sub-price">25,000 ل.س</div>
+            </div>
+            <div class="sub-type-card selected" onclick="selectSubType('monthly', this)" data-price="100000">
+              <div class="sub-icon">🗓️</div>
+              <div class="sub-name">شهري</div>
+              <div class="sub-price">100,000 ل.س</div>
+            </div>
+            <div class="sub-type-card" onclick="selectSubType('yearly', this)" data-price="1000000">
+              <div class="sub-icon">📋</div>
+              <div class="sub-name">سنوي</div>
+              <div class="sub-price">1,000,000 ل.س</div>
+            </div>
+            <div class="sub-type-card" onclick="selectSubType('private', this)" data-price="250000">
+              <div class="sub-icon">🏆</div>
+              <div class="sub-name">تدريب خاص</div>
+              <div class="sub-price">250,000 ل.س</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">تاريخ بداية الاشتراك</label>
+              <input type="date" class="form-control" id="startDate">
+            </div>
+            <div class="form-group">
+              <label class="form-label">المدرب المسؤول</label>
+              <select class="form-control" id="trainer">
+                <option value="">بدون تحديد</option>
+                <option value="coach1">المدرب أحمد</option>
+                <option value="coach2">المدرب محمد</option>
+                <option value="coach3">المدرب علي</option>
+                <option value="coach4">المدرب حسن</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المبلغ المدفوع</label>
+              <div class="price-input-wrapper">
+                <span class="currency">ل.س</span>
+                <input type="number" class="form-control" id="amountPaid" placeholder="0" value="100000">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">طريقة الدفع</label>
+              <select class="form-control" id="paymentMethod">
+                <option value="cash">نقداً</option>
+                <option value="card">بطاقة</option>
+                <option value="transfer">تحويل</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">ملاحظات إضافية</label>
+              <textarea class="form-control" id="memberNotes" placeholder="أي ملاحظات..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:15px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="registerMember()" style="font-size:13px;padding:10px 24px;">
+              ✅ تسجيل العضو
+            </button>
+            <button class="btn btn-outline" onclick="resetForm()">
+              🔄 إعادة تعيين
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== MEMBERS ====== -->
+      <div class="page-section" id="page-members">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              👥 سجل الأعضاء
+              <span>إدارة جميع أعضاء النادي</span>
+            </h2>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="navigateTo('register', document.querySelectorAll('.nav-link')[1])">
+              ➕ <span class="btn-text">عضو جديد</span>
+            </button>
+            <button class="btn btn-info" onclick="exportMembers()">
+              📥 <span class="btn-text">تصدير</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-bar">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="ابحث بالاسم أو رقم الهاتف..." id="searchInput" oninput="filterMembers()">
+          </div>
+          <select class="filter-select" id="filterSubType" onchange="filterMembers()">
+            <option value="">كل الاشتراكات</option>
+            <option value="daily">يومي</option>
+            <option value="weekly">أسبوعي</option>
+            <option value="monthly">شهري</option>
+            <option value="yearly">سنوي</option>
+            <option value="private">تدريب خاص</option>
+          </select>
+          <select class="filter-select" id="filterStatus" onchange="filterMembers()">
+            <option value="">كل الحالات</option>
+            <option value="active">نشط</option>
+            <option value="expiring">ينتهي قريباً</option>
+            <option value="expired">منتهي</option>
+          </select>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-container">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>العضو</th>
+                  <th>الهاتف</th>
+                  <th>الاشتراك</th>
+                  <th>البدء</th>
+                  <th>الانتهاء</th>
+                  <th>الحالة</th>
+                  <th>المدفوع</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody"></tbody>
+            </table>
+          </div>
+          <div id="emptyMembers" class="empty-state" style="display:none;">
+            <div class="icon">👥</div>
+            <h3>لا يوجد أعضاء</h3>
+            <p>ابدأ بتسجيل أعضاء جدد</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== ATTENDANCE ====== -->
+      <div class="page-section" id="page-attendance">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              📅 سجل الحضور
+              <span>تتبع حضور الأعضاء - <span id="todayDate"></span></span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 تسجيل الحضور</div>
+          </div>
+          <div class="search-bar">
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" class="search-input" placeholder="ابحث عن عضو..." id="attendanceSearch" oninput="filterAttendanceList()">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>العضو</th>
+                  <th>الهاتف</th>
+                  <th>الاشتراك</th>
+                  <th>الحالة</th>
+                  <th>تسجيل الحضور</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== PAYMENTS ====== -->
+      <div class="page-section" id="page-payments">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              💰 المدفوعات
+              <span>سجل جميع العمليات المالية</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(46,204,113,0.15);">💵</div>
+            <div class="stat-number" id="totalPayments" style="font-size:18px;">0</div>
+            <div class="stat-label">إجمالي المدفوعات</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(243,156,18,0.15);">⏳</div>
+            <div class="stat-number" id="pendingPayments" style="font-size:18px;">0</div>
+            <div class="stat-label">مبالغ مستحقة</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(52,152,219,0.15);">📊</div>
+            <div class="stat-number" id="thisMonthPayments" style="font-size:18px;">0</div>
+            <div class="stat-label">مدفوعات هذا الشهر</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-container">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>العضو</th>
+                  <th>المبلغ</th>
+                  <th>الاشتراك</th>
+                  <th>طريقة الدفع</th>
+                  <th>التاريخ</th>
+                  <th>النوع</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== DUES ====== -->
+      <div class="page-section" id="page-dues">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              📋 الاستحقاقات
+              <span>المبالغ المستحقة على الأعضاء</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚠️ أعضاء لديهم استحقاقات مالية</div>
+          </div>
+          <div id="duesContainer"></div>
+        </div>
+      </div>
+
+      <!-- ====== REPORTS ====== -->
+      <div class="page-section" id="page-reports">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              📈 التقارير
+              <span>تقارير شاملة عن أداء النادي</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="reports-grid" style="margin-bottom:15px;">
+          <div class="report-card" onclick="generateReport('members')">
+            <div class="report-icon">👥</div>
+            <h4>تقرير الأعضاء</h4>
+            <p>إحصائيات شاملة</p>
+          </div>
+          <div class="report-card" onclick="generateReport('financial')">
+            <div class="report-icon">💰</div>
+            <h4>التقرير المالي</h4>
+            <p>الإيرادات</p>
+          </div>
+          <div class="report-card" onclick="generateReport('subscriptions')">
+            <div class="report-icon">🎫</div>
+            <h4>تقرير الاشتراكات</h4>
+            <p>توزيع الأنواع</p>
+          </div>
+          <div class="report-card" onclick="generateReport('attendance')">
+            <div class="report-icon">📅</div>
+            <h4>تقرير الحضور</h4>
+            <p>معدلات الحضور</p>
+          </div>
+          <div class="report-card" onclick="generateReport('expiring')">
+            <div class="report-icon">⏰</div>
+            <h4>الاشتراكات المنتهية</h4>
+            <p>الأعضاء</p>
+          </div>
+          <div class="report-card" onclick="window.print()">
+            <div class="report-icon">🖨️</div>
+            <h4>طباعة</h4>
+            <p>طباعة التقرير</p>
+          </div>
+        </div>
+
+        <div class="card" id="reportOutput" style="display:none;">
+          <div class="card-header">
+            <div class="card-title" id="reportTitle">📊 التقرير</div>
+            <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ طباعة</button>
+          </div>
+          <div id="reportContent"></div>
+        </div>
+      </div>
+
+      <!-- ====== NOTIFICATIONS ====== -->
+      <div class="page-section" id="page-notifications">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              🔔 الإشعارات
+              <span>التنبيهات المهمة</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <ul class="notification-list" id="notificationsList"></ul>
+        </div>
+      </div>
+
+      <!-- ====== DATABASE ====== -->
+      <div class="page-section" id="page-database">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              💾 قاعدة البيانات
+              <span>حفظ واسترجاع بيانات النادي</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📦 إدارة قاعدة البيانات</div>
+          </div>
+          <p style="color:var(--text-light);font-size:12px;margin-bottom:12px;">
+            يمكنك حفظ نسخة احتياطية من جميع البيانات في ملف على جهازك، واسترجاعها لاحقاً عند الحاجة.
+          </p>
+
+          <div class="db-actions">
+            <div class="db-action-card" onclick="exportDatabase()">
+              <div class="db-icon">💾</div>
+              <h4>حفظ نسخة احتياطية</h4>
+              <p>تصدير جميع البيانات إلى ملف JSON</p>
+            </div>
+            <div class="db-action-card" onclick="document.getElementById('importFile').click()">
+              <div class="db-icon">📥</div>
+              <h4>استرجاع نسخة احتياطية</h4>
+              <p>استيراد البيانات من ملف JSON</p>
+              <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importDatabase(event)">
+            </div>
+          </div>
+
+          <div style="margin-top:15px;padding:12px;background:rgba(52,152,219,0.05);border-radius:10px;border:1px solid rgba(52,152,219,0.15);">
+            <h4 style="color:var(--info);font-size:13px;margin-bottom:8px;">ℹ️ معلومات قاعدة البيانات الحالية</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+              <div>
+                <div style="font-size:10px;color:var(--text-light);">عدد الأعضاء</div>
+                <div style="font-size:15px;font-weight:800;color:white;" id="dbMembersCount">0</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text-light);">عدد المدفوعات</div>
+                <div style="font-size:15px;font-weight:800;color:white;" id="dbPaymentsCount">0</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text-light);">أيام الحضور</div>
+                <div style="font-size:15px;font-weight:800;color:white;" id="dbAttendanceCount">0</div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text-light);">حجم البيانات</div>
+                <div style="font-size:15px;font-weight:800;color:white;" id="dbSize">0 KB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== SETTINGS ====== -->
+      <div class="page-section" id="page-settings">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="mobile-menu-btn" onclick="openMobileSidebar()">☰</button>
+            <h2>
+              ⚙️ الإعدادات
+              <span>إعدادات النادي والأسعار</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="settings-group">
+            <h4>💲 أسعار الاشتراكات (ل.س)</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">الاشتراك اليومي</label>
+                <div class="price-input-wrapper">
+                  <span class="currency">ل.س</span>
+                  <input type="number" class="form-control" id="priceDaily" value="5000">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">الاشتراك الأسبوعي</label>
+                <div class="price-input-wrapper">
+                  <span class="currency">ل.س</span>
+                  <input type="number" class="form-control" id="priceWeekly" value="25000">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">الاشتراك الشهري</label>
+                <div class="price-input-wrapper">
+                  <span class="currency">ل.س</span>
+                  <input type="number" class="form-control" id="priceMonthly" value="100000">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">الاشتراك السنوي</label>
+                <div class="price-input-wrapper">
+                  <span class="currency">ل.س</span>
+                  <input type="number" class="form-control" id="priceYearly" value="1000000">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">التدريب الخاص (شهري)</label>
+                <div class="price-input-wrapper">
+                  <span class="currency">ل.س</span>
+                  <input type="number" class="form-control" id="pricePrivate" value="250000">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h4>🏟️ معلومات النادي</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">اسم النادي</label>
+                <input type="text" class="form-control" id="clubName" value="POWER GYM">
+              </div>
+              <div class="form-group">
+                <label class="form-label">رقم هاتف النادي</label>
+                <input type="tel" class="form-control" id="clubPhone" value="09XXXXXXXXX">
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label">عنوان النادي</label>
+                <input type="text" class="form-control" id="clubAddress" value="سوريا">
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ PASSWORD SETTINGS ============ -->
+          <div class="settings-group">
+            <h4>🔐 إعدادات الأمان وكلمة السر</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">كلمة السر الحالية</label>
+                <input type="password" class="form-control" id="currentPassword" placeholder="أدخل كلمة السر الحالية">
+              </div>
+              <div class="form-group">
+                <label class="form-label">كلمة السر الجديدة</label>
+                <input type="password" class="form-control" id="newPassword" placeholder="أدخل كلمة السر الجديدة">
+              </div>
+              <div class="form-group">
+                <label class="form-label">تأكيد كلمة السر الجديدة</label>
+                <input type="password" class="form-control" id="confirmPassword" placeholder="أعد إدخال كلمة السر">
+              </div>
+              <div class="form-group">
+                <label class="form-label">عدد الفتحات قبل طلب كلمة السر</label>
+                <input type="number" class="form-control" id="openThreshold" value="3" min="1" max="20">
+              </div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="changePassword()">🔑 تغيير كلمة السر</button>
+              <button class="btn btn-warning" onclick="resetOpenCounter()">🔄 تصفير عداد الفتح</button>
+            </div>
+
+            <div class="security-info">
+              <h5>ℹ️ معلومات الأمان</h5>
+              <p>
+                • كلمة السر الافتراضية: <span class="highlight">1234</span><br>
+                • سيتم طلب كلمة السر بعد كل <span class="highlight" id="thresholdDisplay">3</span> فتحات<br>
+                • عداد الفتح الحالي: <span class="highlight" id="currentOpenCount">0</span><br>
+                • في حال نسيان كلمة السر، يمكن إعادة تعيينها من الكود المصدري
+              </p>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h4>🔧 خيارات النظام</h4>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h5>تنبيهات انتهاء الاشتراك</h5>
+                <p>تنبيه قبل 3 أيام من الانتهاء</p>
+              </div>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <h5>تنبيهات الاستحقاقات المالية</h5>
+                <p>تنبيه عند وجود مبالغ مستحقة</p>
+              </div>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ حذف جميع البيانات</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Member Detail Modal -->
+<div class="modal-overlay" id="memberDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>👤 تفاصيل العضو</h3>
+      <button class="modal-close" onclick="closeModal('memberDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="memberDetailContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-warning btn-sm" id="modalEditBtn">✏️ تعديل</button>
+      <button class="btn btn-success btn-sm" id="modalRenewBtn">🔄 تجديد</button>
+      <button class="btn btn-info btn-sm" id="modalPayBtn">💰 دفعة</button>
+      <button class="btn btn-danger btn-sm" id="modalDeleteBtn">🗑️ حذف</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('memberDetailModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Member Modal -->
+<div class="modal-overlay" id="editMemberModal">
+  <div class="modal" style="max-width:750px;">
+    <div class="modal-header">
+      <h3>✏️ تعديل بيانات العضو</h3>
+      <button class="modal-close" onclick="closeModal('editMemberModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editMemberId">
+
+      <div style="margin-bottom:15px;">
+        <h4 style="font-size:13px;color:var(--accent);margin-bottom:10px;">📝 البيانات الشخصية</h4>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">الاسم الكامل <span class="required">*</span></label>
+            <input type="text" class="form-control" id="editName">
+          </div>
+          <div class="form-group">
+            <label class="form-label">رقم الهاتف <span class="required">*</span></label>
+            <input type="tel" class="form-control" id="editPhone">
+          </div>
+          <div class="form-group">
+            <label class="form-label">العمر</label>
+            <input type="number" class="form-control" id="editAge">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الجنس</label>
+            <select class="form-control" id="editGender">
+              <option value="male">ذكر</option>
+              <option value="female">أنثى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوزن (كغ)</label>
+            <input type="number" class="form-control" id="editWeight">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الطول (سم)</label>
+            <input type="number" class="form-control" id="editHeight">
+          </div>
+          <div class="form-group">
+            <label class="form-label">البريد الإلكتروني</label>
+            <input type="email" class="form-control" id="editEmail">
+          </div>
+          <div class="form-group">
+            <label class="form-label">جهة اتصال طارئ</label>
+            <input type="tel" class="form-control" id="editEmergency">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">الحالة الصحية</label>
+            <textarea class="form-control" id="editHealth"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:15px;">
+        <h4 style="font-size:13px;color:var(--accent);margin-bottom:10px;">🎫 الاشتراك والمالية</h4>
+        <div class="subscription-types" id="editSubTypeSelector">
+          <div class="sub-type-card" onclick="selectEditSubType('daily', this)" data-price="5000">
+            <div class="sub-icon">📅</div>
+            <div class="sub-name">يومي</div>
+          </div>
+          <div class="sub-type-card" onclick="selectEditSubType('weekly', this)" data-price="25000">
+            <div class="sub-icon">📆</div>
+            <div class="sub-name">أسبوعي</div>
+          </div>
+          <div class="sub-type-card" onclick="selectEditSubType('monthly', this)" data-price="100000">
+            <div class="sub-icon">🗓️</div>
+            <div class="sub-name">شهري</div>
+          </div>
+          <div class="sub-type-card" onclick="selectEditSubType('yearly', this)" data-price="1000000">
+            <div class="sub-icon">📋</div>
+            <div class="sub-name">سنوي</div>
+          </div>
+          <div class="sub-type-card" onclick="selectEditSubType('private', this)" data-price="250000">
+            <div class="sub-icon">🏆</div>
+            <div class="sub-name">خاص</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">تاريخ البدء</label>
+            <input type="date" class="form-control" id="editStartDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">المدرب</label>
+            <select class="form-control" id="editTrainer">
+              <option value="">بدون تحديد</option>
+              <option value="coach1">المدرب أحمد</option>
+              <option value="coach2">المدرب محمد</option>
+              <option value="coach3">المدرب علي</option>
+              <option value="coach4">المدرب حسن</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المبلغ الكلي</label>
+            <div class="price-input-wrapper">
+              <span class="currency">ل.س</span>
+              <input type="number" class="form-control" id="editTotalPrice">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">المبلغ المدفوع</label>
+            <div class="price-input-wrapper">
+              <span class="currency">ل.س</span>
+              <input type="number" class="form-control" id="editTotalPaid">
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">ملاحظات</label>
+            <textarea class="form-control" id="editNotes"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-success" onclick="saveMemberEdit()">💾 حفظ التعديلات</button>
+      <button class="btn btn-outline" onclick="closeModal('editMemberModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-header">
+      <h3>💰 تسجيل دفعة</h3>
+      <button class="modal-close" onclick="closeModal('paymentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">العضو</label>
+        <input type="text" class="form-control" id="paymentMemberName" readonly>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">المبلغ المستحق</label>
+        <input type="text" class="form-control" id="paymentDueAmount" readonly>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">المبلغ المدفوع</label>
+        <div class="price-input-wrapper">
+          <span class="currency">ل.س</span>
+          <input type="number" class="form-control" id="paymentAmount">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">طريقة الدفع</label>
+        <select class="form-control" id="paymentMethodModal">
+          <option value="cash">نقداً</option>
+          <option value="card">بطاقة</option>
+          <option value="transfer">تحويل</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ملاحظات</label>
+        <textarea class="form-control" id="paymentNote" placeholder="ملاحظات..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-success" onclick="processPayment()">✅ تأكيد</button>
+      <button class="btn btn-outline" onclick="closeModal('paymentModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Renew Modal -->
+<div class="modal-overlay" id="renewModal">
+  <div class="modal" style="max-width:550px;">
+    <div class="modal-header">
+      <h3>🔄 تجديد الاشتراك</h3>
+      <button class="modal-close" onclick="closeModal('renewModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">العضو</label>
+        <input type="text" class="form-control" id="renewMemberName" readonly>
+      </div>
+      <div class="subscription-types" id="renewSubTypeSelector" style="grid-template-columns:repeat(5,1fr);gap:5px;">
+        <div class="sub-type-card" onclick="selectRenewType('daily', this)" data-price="5000">
+          <div class="sub-icon" style="font-size:16px;">📅</div>
+          <div class="sub-name" style="font-size:9px;">يومي</div>
+          <div class="sub-price" style="font-size:9px;">5,000</div>
+        </div>
+        <div class="sub-type-card" onclick="selectRenewType('weekly', this)" data-price="25000">
+          <div class="sub-icon" style="font-size:16px;">📆</div>
+          <div class="sub-name" style="font-size:9px;">أسبوعي</div>
+          <div class="sub-price" style="font-size:9px;">25,000</div>
+        </div>
+        <div class="sub-type-card selected" onclick="selectRenewType('monthly', this)" data-price="100000">
+          <div class="sub-icon" style="font-size:16px;">🗓️</div>
+          <div class="sub-name" style="font-size:9px;">شهري</div>
+          <div class="sub-price" style="font-size:9px;">100,000</div>
+        </div>
+        <div class="sub-type-card" onclick="selectRenewType('yearly', this)" data-price="1000000">
+          <div class="sub-icon" style="font-size:16px;">📋</div>
+          <div class="sub-name" style="font-size:9px;">سنوي</div>
+          <div class="sub-price" style="font-size:9px;">1,000,000</div>
+        </div>
+        <div class="sub-type-card" onclick="selectRenewType('private', this)" data-price="250000">
+          <div class="sub-icon" style="font-size:16px;">🏆</div>
+          <div class="sub-name" style="font-size:9px;">خاص</div>
+          <div class="sub-price" style="font-size:9px;">250,000</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label class="form-label">المبلغ المدفوع</label>
+        <div class="price-input-wrapper">
+          <span class="currency">ل.س</span>
+          <input type="number" class="form-control" id="renewAmount" value="100000">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-success" onclick="processRenewal()">✅ تأكيد</button>
+      <button class="btn btn-outline" onclick="closeModal('renewModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Developer Badge -->
+<div class="developer-badge" onclick="showDeveloperInfo()">
+  <span class="dev-icon">✨</span>
+  <span>تطوير: أحمد عمران</span>
+</div>
+
+
+<script>
+// ============ CONFIGURATION ============
+const DEFAULT_PASSWORD = '1234'; // كلمة السر الافتراضية المحفوظة في الكود
+const DEFAULT_OPEN_THRESHOLD = 3; // عدد الفتحات قبل طلب كلمة السر
+
+// ============ DATA STORE ============
+let members = JSON.parse(localStorage.getItem('gym_members')) || [];
+let payments = JSON.parse(localStorage.getItem('gym_payments')) || [];
+let attendance = JSON.parse(localStorage.getItem('gym_attendance')) || {};
+let settings = JSON.parse(localStorage.getItem('gym_settings')) || {
+  prices: { daily: 5000, weekly: 25000, monthly: 100000, yearly: 1000000, private: 250000 },
+  clubName: 'POWER GYM',
+  clubPhone: '09XXXXXXXXX',
+  clubAddress: 'سوريا'
+};
+
+// Password & Open Counter
+let appPassword = localStorage.getItem('gym_password') || DEFAULT_PASSWORD;
+let openCount = parseInt(localStorage.getItem('gym_open_count')) || 0;
+let openThreshold = parseInt(localStorage.getItem('gym_open_threshold')) || DEFAULT_OPEN_THRESHOLD;
+
+let selectedSubType = 'monthly';
+let selectedRenewType = 'monthly';
+let selectedEditSubType = 'monthly';
+let currentPaymentMemberId = null;
+let currentRenewMemberId = null;
+let currentEditMemberId = null;
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date();
+  document.getElementById('currentDate').textContent = formatDate(today);
+  document.getElementById('todayDate').textContent = formatDate(today);
+  document.getElementById('startDate').value = today.toISOString().split('T')[0];
+
+  // Auto-detect device
+  const isMobile = window.innerWidth <= 768 || /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|Mobile/i.test(navigator.userAgent);
+  if (isMobile) {
+    setDevice('mobile');
+  } else {
+    setDevice('laptop');
+  }
+
+  updatePricesFromSettings();
+  updateOpenCounterDisplay();
+  updateDashboard();
+  renderMembersTable();
+  renderAttendanceTable();
+  renderPaymentsTable();
+  renderDues();
+  renderNotifications();
+  renderRevenueChart();
+  updateDatabaseInfo();
+
+  // Update security info in settings
+  document.getElementById('thresholdDisplay').textContent = openThreshold;
+  document.getElementById('currentOpenCount').textContent = openCount;
+  document.getElementById('openThreshold').value = openThreshold;
+
+  if (members.length === 0) {
+    addSampleData();
+  }
+
+  // Handle open counter & password check
+  handleOpenCounter();
+
+  // Enter key for password input
+  document.getElementById('lockPasswordInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') verifyPassword();
+  });
+});
+
+// ============ OPEN COUNTER & PASSWORD ============
+function handleOpenCounter() {
+  openCount++;
+  localStorage.setItem('gym_open_count', openCount);
+  updateOpenCounterDisplay();
+
+  // Check if we need to show password screen
+  if (openCount >= openThreshold) {
+    showLockScreen();
+  } else {
+    showToast(`🔑 الفتحة ${openCount} من ${openThreshold}`, 'info');
+  }
+}
+
+function showLockScreen() {
+  document.getElementById('lockScreen').classList.add('show');
+  document.getElementById('lockCounterBadge').textContent = openCount;
+  document.getElementById('lockPasswordInput').value = '';
+  document.getElementById('lockError').textContent = '';
+  setTimeout(() => document.getElementById('lockPasswordInput').focus(), 300);
+}
+
+function verifyPassword() {
+  const input = document.getElementById('lockPasswordInput').value;
+  const errorEl = document.getElementById('lockError');
+  const container = document.getElementById('lockContainer');
+
+  if (input === appPassword) {
+    // Correct password - reset counter
+    openCount = 0;
+    localStorage.setItem('gym_open_count', 0);
+    updateOpenCounterDisplay();
+    document.getElementById('currentOpenCount').textContent = 0;
+
+    document.getElementById('lockScreen').classList.remove('show');
+    showToast('✅ تم فتح التطبيق بنجاح', 'success');
+  } else {
+    // Wrong password - shake animation
+    errorEl.textContent = '❌ كلمة السر غير صحيحة!';
+    container.classList.add('shake');
+    setTimeout(() => container.classList.remove('shake'), 500);
+    document.getElementById('lockPasswordInput').value = '';
+    document.getElementById('lockPasswordInput').focus();
+  }
+}
+
+function toggleLockPasswordVisibility() {
+  const input = document.getElementById('lockPasswordInput');
+  const toggle = document.getElementById('lockPasswordToggle');
+  if (input.type === 'password') {
+    input.type = 'text';
+    toggle.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    toggle.textContent = '👁️';
+  }
+}
+
+function updateOpenCounterDisplay() {
+  const display = document.getElementById('openCountDisplay');
+  if (display) {
+    display.textContent = `${openCount}/${openThreshold}`;
+  }
+}
+
+function changePassword() {
+  const current = document.getElementById('currentPassword').value;
+  const newPass = document.getElementById('newPassword').value;
+  const confirm = document.getElementById('confirmPassword').value;
+
+  if (!current) { showToast('❌ أدخل كلمة السر الحالية', 'error'); return; }
+  if (current !== appPassword) { showToast('❌ كلمة السر الحالية غير صحيحة', 'error'); return; }
+  if (!newPass) { showToast('❌ أدخل كلمة السر الجديدة', 'error'); return; }
+  if (newPass.length < 3) { showToast('❌ كلمة السر يجب أن تكون 3 أحرف على الأقل', 'error'); return; }
+  if (newPass !== confirm) { showToast('❌ كلمة السر الجديدة غير متطابقة', 'error'); return; }
+
+  appPassword = newPass;
+  localStorage.setItem('gym_password', newPass);
+
+  // Update threshold if changed
+  const newThreshold = parseInt(document.getElementById('openThreshold').value) || DEFAULT_OPEN_THRESHOLD;
+  if (newThreshold !== openThreshold) {
+    openThreshold = newThreshold;
+    localStorage.setItem('gym_open_threshold', newThreshold);
+    document.getElementById('thresholdDisplay').textContent = newThreshold;
+    updateOpenCounterDisplay();
+  }
+
+  document.getElementById('currentPassword').value = '';
+  document.getElementById('newPassword').value = '';
+  document.getElementById('confirmPassword').value = '';
+
+  showToast('✅ تم تغيير كلمة السر بنجاح', 'success');
+}
+
+function resetOpenCounter() {
+  if (!confirm('هل تريد تصفير عداد الفتح إلى 0؟')) return;
+  openCount = 0;
+  localStorage.setItem('gym_open_count', 0);
+  updateOpenCounterDisplay();
+  document.getElementById('currentOpenCount').textContent = 0;
+  showToast('✅ تم تصفير العداد', 'success');
+}
+
+function addSampleData() {
+  const sampleMembers = [
+    { name: 'أحمد محمد علي', phone: '0944123456', age: 25, gender: 'male', weight: 80, height: 175, email: 'ahmed@email.com', emergencyContact: '0944987654', healthNotes: 'لا يوجد', subType: 'monthly', startDate: '2026-06-10', trainer: 'coach1', amountPaid: 100000, paymentMethod: 'cash', notes: '' },
+    { name: 'حسن كاظم جاسم', phone: '0945234567', age: 30, gender: 'male', weight: 90, height: 180, email: '', emergencyContact: '', healthNotes: '', subType: 'yearly', startDate: '2026-01-15', trainer: 'coach2', amountPaid: 1000000, paymentMethod: 'transfer', notes: 'عضو مميز' },
+    { name: 'محمد عبدالله نجم', phone: '0946345678', age: 22, gender: 'male', weight: 70, height: 170, email: '', emergencyContact: '', healthNotes: '', subType: 'weekly', startDate: '2026-06-28', trainer: '', amountPaid: 25000, paymentMethod: 'cash', notes: '' },
+    { name: 'علي حسين كريم', phone: '0947456789', age: 28, gender: 'male', weight: 85, height: 178, email: '', emergencyContact: '', healthNotes: 'إصابة قديمة في الركبة', subType: 'private', startDate: '2026-06-01', trainer: 'coach3', amountPaid: 200000, paymentMethod: 'card', notes: 'يحتاج برنامج خاص' },
+    { name: 'عمر سعيد فاضل', phone: '0948567890', age: 35, gender: 'male', weight: 95, height: 182, email: '', emergencyContact: '', healthNotes: '', subType: 'daily', startDate: '2026-07-07', trainer: '', amountPaid: 5000, paymentMethod: 'cash', notes: '' },
+    { name: 'مصطفى جعفر صادق', phone: '0949678901', age: 20, gender: 'male', weight: 65, height: 168, email: '', emergencyContact: '', healthNotes: '', subType: 'monthly', startDate: '2026-05-20', trainer: 'coach1', amountPaid: 100000, paymentMethod: 'cash', notes: '' },
+  ];
+
+  sampleMembers.forEach(m => registerMemberSilent(m));
+
+  updateDashboard();
+  renderMembersTable();
+  renderAttendanceTable();
+  renderPaymentsTable();
+  renderDues();
+  renderNotifications();
+  renderRevenueChart();
+  updateDatabaseInfo();
+  showToast('تم تحميل بيانات تجريبية للعرض', 'info');
+}
+
+// ============ DEVICE TOGGLE ============
+function setDevice(type) {
+  const frame = document.getElementById('deviceFrame');
+  const laptopBtn = document.getElementById('laptopBtn');
+  const mobileBtn = document.getElementById('mobileBtn');
+
+  if (type === 'laptop') {
+    frame.className = 'device-frame laptop-mode';
+    laptopBtn.classList.add('active');
+    mobileBtn.classList.remove('active');
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('show');
+  } else {
+    frame.className = 'device-frame mobile-mode';
+    mobileBtn.classList.add('active');
+    laptopBtn.classList.remove('active');
+  }
+}
+
+window.addEventListener('resize', () => {
+  const isMobile = window.innerWidth <= 768;
+  if (isMobile && !document.getElementById('deviceFrame').classList.contains('mobile-mode')) {
+    setDevice('mobile');
+  } else if (!isMobile && !document.getElementById('deviceFrame').classList.contains('laptop-mode')) {
+    setDevice('laptop');
+  }
+});
+
+// ============ NAVIGATION ============
+function navigateTo(page, navElement) {
+  document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  if (navElement) navElement.classList.add('active');
+
+  closeMobileSidebar();
+
+  if (page === 'dashboard') updateDashboard();
+  if (page === 'members') renderMembersTable();
+  if (page === 'attendance') renderAttendanceTable();
+  if (page === 'payments') renderPaymentsTable();
+  if (page === 'dues') renderDues();
+  if (page === 'notifications') renderNotifications();
+  if (page === 'database') updateDatabaseInfo();
+  if (page === 'settings') {
+    document.getElementById('currentOpenCount').textContent = openCount;
+    document.getElementById('thresholdDisplay').textContent = openThreshold;
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openMobileSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('show');
+}
+
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+// ============ SUBSCRIPTION TYPE ============
+function selectSubType(type, element) {
+  selectedSubType = type;
+  document.querySelectorAll('#subTypeSelector .sub-type-card').forEach(c => c.classList.remove('selected'));
+  element.classList.add('selected');
+  document.getElementById('amountPaid').value = element.dataset.price;
+}
+
+function selectRenewType(type, element) {
+  selectedRenewType = type;
+  document.querySelectorAll('#renewSubTypeSelector .sub-type-card').forEach(c => c.classList.remove('selected'));
+  element.classList.add('selected');
+  document.getElementById('renewAmount').value = element.dataset.price;
+}
+
+function selectEditSubType(type, element) {
+  selectedEditSubType = type;
+  document.querySelectorAll('#editSubTypeSelector .sub-type-card').forEach(c => c.classList.remove('selected'));
+  element.classList.add('selected');
+  document.getElementById('editTotalPrice').value = element.dataset.price;
+}
+
+// ============ MEMBER REGISTRATION ============
+function registerMember() {
+  const name = document.getElementById('memberName').value.trim();
+  const phone = document.getElementById('memberPhone').value.trim();
+
+  if (!name) { showToast('يرجى إدخال اسم العضو', 'error'); return; }
+  if (!phone) { showToast('يرجى إدخال رقم الهاتف', 'error'); return; }
+
+  const member = {
+    name,
+    phone,
+    age: document.getElementById('memberAge').value,
+    gender: document.getElementById('memberGender').value,
+    weight: document.getElementById('memberWeight').value,
+    height: document.getElementById('memberHeight').value,
+    email: document.getElementById('memberEmail').value.trim(),
+    emergencyContact: document.getElementById('emergencyContact').value.trim(),
+    healthNotes: document.getElementById('healthNotes').value.trim(),
+    subType: selectedSubType,
+    startDate: document.getElementById('startDate').value,
+    trainer: document.getElementById('trainer').value,
+    amountPaid: parseInt(document.getElementById('amountPaid').value) || 0,
+    paymentMethod: document.getElementById('paymentMethod').value,
+    notes: document.getElementById('memberNotes').value.trim()
+  };
+
+  registerMemberSilent(member);
+
+  showToast(`✅ تم تسجيل "${name}" بنجاح!`, 'success');
+  resetForm();
+  updateDashboard();
+  renderMembersTable();
+  renderAttendanceTable();
+  renderPaymentsTable();
+  renderDues();
+  renderNotifications();
+  renderRevenueChart();
+  updateDatabaseInfo();
+}
+
+function registerMemberSilent(m) {
+  const id = 'MEM-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const endDate = calculateEndDate(m.startDate, m.subType);
+  const totalPrice = settings.prices[m.subType];
+
+  const member = {
+    id,
+    ...m,
+    endDate,
+    totalPrice,
+    totalPaid: m.amountPaid || 0,
+    registeredAt: new Date().toISOString(),
+    status: 'active'
+  };
+
+  members.push(member);
+
+  if (m.amountPaid > 0) {
+    payments.push({
+      id: 'PAY-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      memberId: id,
+      memberName: m.name,
+      amount: m.amountPaid,
+      subType: m.subType,
+      method: m.paymentMethod || 'cash',
+      date: m.startDate || new Date().toISOString().split('T')[0],
+      type: 'subscription'
+    });
+  }
+
+  saveData();
+}
+
+function calculateEndDate(startDate, subType) {
+  const start = new Date(startDate);
+  switch (subType) {
+    case 'daily': start.setDate(start.getDate() + 1); break;
+    case 'weekly': start.setDate(start.getDate() + 7); break;
+    case 'monthly': start.setMonth(start.getMonth() + 1); break;
+    case 'yearly': start.setFullYear(start.getFullYear() + 1); break;
+    case 'private': start.setMonth(start.getMonth() + 1); break;
+  }
+  return start.toISOString().split('T')[0];
+}
+
+function resetForm() {
+  document.getElementById('memberName').value = '';
+  document.getElementById('memberPhone').value = '';
+  document.getElementById('memberAge').value = '';
+  document.getElementById('memberWeight').value = '';
+  document.getElementById('memberHeight').value = '';
+  document.getElementById('memberEmail').value = '';
+  document.getElementById('emergencyContact').value = '';
+  document.getElementById('healthNotes').value = '';
+  document.getElementById('memberNotes').value = '';
+  document.getElementById('amountPaid').value = settings.prices.monthly;
+  document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('trainer').value = '';
+
+  selectedSubType = 'monthly';
+  document.querySelectorAll('#subTypeSelector .sub-type-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector('#subTypeSelector .sub-type-card:nth-child(3)').classList.add('selected');
+}
+
+// ============ MEMBER STATUS ============
+function getMemberStatus(member) {
+  const now = new Date();
+  const end = new Date(member.endDate);
+  const diff = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+
+  if (diff < 0) return 'expired';
+  if (diff <= 7) return 'expiring';
+  return 'active';
+}
+
+function getStatusBadge(status) {
+  switch (status) {
+    case 'active': return '<span class="badge badge-active">✅ نشط</span>';
+    case 'expiring': return '<span class="badge badge-soon">⚠️ قريب</span>';
+    case 'expired': return '<span class="badge badge-expired">❌ منتهي</span>';
+  }
+}
+
+function getSubTypeBadge(type) {
+  const labels = { daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري', yearly: 'سنوي', private: 'خاص' };
+  return `<span class="badge badge-${type}">${labels[type]}</span>`;
+}
+
+// ============ RENDER MEMBERS TABLE ============
+function renderMembersTable(filteredMembers = null) {
+  const tbody = document.getElementById('membersTableBody');
+  const empty = document.getElementById('emptyMembers');
+  const list = filteredMembers || members;
+
+  if (list.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  const colors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12', '#1abc9c', '#e67e22'];
+
+  tbody.innerHTML = list.map((m, i) => {
+    const status = getMemberStatus(m);
+    const color = colors[i % colors.length];
+    const initials = m.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+    const due = m.totalPrice - m.totalPaid;
+
+    return `<tr>
+      <td style="color:var(--text-light);">${i + 1}</td>
+      <td>
+        <div class="member-name-cell">
+          <div class="member-avatar" style="background:${color}">${initials}</div>
+          <div>
+            <div style="font-weight:700;color:white;">${m.name}</div>
+          </div>
+        </div>
+      </td>
+      <td>${m.phone}</td>
+      <td>${getSubTypeBadge(m.subType)}</td>
+      <td>${formatDate(new Date(m.startDate))}</td>
+      <td>${formatDate(new Date(m.endDate))}</td>
+      <td>${getStatusBadge(status)}</td>
+      <td style="font-weight:700;color:${due > 0 ? 'var(--primary)' : 'var(--success)'};">${formatPrice(m.totalPaid)}${due > 0 ? '<br><small style="color:var(--primary);">متبقي: ' + formatPrice(due) + '</small>' : ''}</td>
+      <td>
+        <div class="action-btns">
+          <button class="action-btn view" onclick="viewMember('${m.id}')" title="عرض">👁️</button>
+          <button class="action-btn edit" onclick="editMember('${m.id}')" title="تعديل">✏️</button>
+          <button class="action-btn pay" onclick="openPayment('${m.id}')" title="دفعة">💰</button>
+          <button class="action-btn delete" onclick="deleteMember('${m.id}')" title="حذف">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ============ FILTER MEMBERS ============
+function filterMembers() {
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const subFilter = document.getElementById('filterSubType').value;
+  const statusFilter = document.getElementById('filterStatus').value;
+
+  let filtered = members.filter(m => {
+    const matchSearch = !search || m.name.toLowerCase().includes(search) || m.phone.includes(search);
+    const matchSub = !subFilter || m.subType === subFilter;
+    const matchStatus = !statusFilter || getMemberStatus(m) === statusFilter;
+    return matchSearch && matchSub && matchStatus;
+  });
+
+  renderMembersTable(filtered);
+}
+
+// ============ VIEW MEMBER ============
+function viewMember(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+
+  const status = getMemberStatus(m);
+  const due = m.totalPrice - m.totalPaid;
+  const memberPayments = payments.filter(p => p.memberId === id);
+  const initials = m.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+  const trainerNames = { coach1: 'المدرب أحمد', coach2: 'المدرب محمد', coach3: 'المدرب علي', coach4: 'المدرب حسن' };
+  const memberAttendance = Object.entries(attendance).filter(([date, records]) => records.includes(id));
+
+  let html = `
+    <div class="member-detail-header">
+      <div class="member-detail-avatar">${initials}</div>
+      <div class="member-detail-name">${m.name}</div>
+      <div class="member-detail-id">${m.id}</div>
+      <div style="margin-top:6px;">${getStatusBadge(status)} ${getSubTypeBadge(m.subType)}</div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item"><div class="label">📱 الهاتف</div><div class="value">${m.phone}</div></div>
+      <div class="detail-item"><div class="label">🎂 العمر</div><div class="value">${m.age || '-'} سنة</div></div>
+      <div class="detail-item"><div class="label">⚖️ الوزن</div><div class="value">${m.weight || '-'} كغ</div></div>
+      <div class="detail-item"><div class="label">📏 الطول</div><div class="value">${m.height || '-'} سم</div></div>
+      <div class="detail-item"><div class="label">📧 البريد</div><div class="value">${m.email || '-'}</div></div>
+      <div class="detail-item"><div class="label">🆘 طوارئ</div><div class="value">${m.emergencyContact || '-'}</div></div>
+      <div class="detail-item"><div class="label">📅 البدء</div><div class="value">${formatDate(new Date(m.startDate))}</div></div>
+      <div class="detail-item"><div class="label">📅 الانتهاء</div><div class="value">${formatDate(new Date(m.endDate))}</div></div>
+      <div class="detail-item"><div class="label">🏋️ المدرب</div><div class="value">${m.trainer ? trainerNames[m.trainer] || m.trainer : '-'}</div></div>
+      <div class="detail-item"><div class="label">📊 الحضور</div><div class="value">${memberAttendance.length} مرة</div></div>
+      ${m.healthNotes ? `<div class="detail-item full"><div class="label">🏥 ملاحظات صحية</div><div class="value">${m.healthNotes}</div></div>` : ''}
+      ${m.notes ? `<div class="detail-item full"><div class="label">📝 ملاحظات</div><div class="value">${m.notes}</div></div>` : ''}
+    </div>
+
+    <div class="dues-section">
+      <div class="dues-header">
+        <div>
+          <div style="font-size:11px;color:var(--text-light);font-weight:700;">الحساب المالي</div>
+          <div style="margin-top:3px;">
+            <span style="color:var(--text-light);font-size:11px;">المبلغ الكلي: </span>
+            <span style="font-weight:800;color:white;">${formatPrice(m.totalPrice)} ل.س</span>
+          </div>
+        </div>
+        <div style="text-align:left;">
+          ${due > 0 ? `<div style="font-size:9px;color:var(--text-light);">المتبقي</div>
+          <div class="dues-amount">${formatPrice(due)}</div>` :
+          `<div style="font-size:10px;color:var(--success);">✅ مسدد بالكامل</div>`}
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${m.totalPrice > 0 ? Math.min((m.totalPaid / m.totalPrice) * 100, 100) : 0}%;background:${due > 0 ? 'var(--gradient5)' : 'var(--gradient2)'};"></div>
+      </div>
+      <div style="font-size:9px;color:var(--text-light);margin-top:3px;">تم دفع ${formatPrice(m.totalPaid)} من ${formatPrice(m.totalPrice)} (${m.totalPrice > 0 ? Math.round((m.totalPaid / m.totalPrice) * 100) : 0}%)</div>
+    </div>
+
+    ${memberPayments.length > 0 ? `
+    <div style="margin-top:12px;">
+      <h4 style="font-size:13px;color:white;margin-bottom:6px;">💳 سجل المدفوعات</h4>
+      ${memberPayments.map(p => `
+        <div class="payment-item">
+          <div>
+            <div style="font-weight:700;color:white;">${formatPrice(p.amount)} ل.س</div>
+            <div style="font-size:9px;color:var(--text-light);">${p.method === 'cash' ? 'نقداً' : p.method === 'card' ? 'بطاقة' : 'تحويل'}</div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-size:10px;color:var(--text-light);">${formatDate(new Date(p.date))}</div>
+            ${getSubTypeBadge(p.subType)}
+          </div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+  `;
+
+  document.getElementById('memberDetailContent').innerHTML = html;
+  document.getElementById('memberDetailModal').classList.add('show');
+
+  document.getElementById('modalEditBtn').onclick = () => { closeModal('memberDetailModal'); editMember(id); };
+  document.getElementById('modalRenewBtn').onclick = () => { closeModal('memberDetailModal'); renewMember(id); };
+  document.getElementById('modalPayBtn').onclick = () => { closeModal('memberDetailModal'); openPayment(id); };
+  document.getElementById('modalDeleteBtn').onclick = () => { closeModal('memberDetailModal'); deleteMember(id); };
+}
+
+// ============ EDIT MEMBER ============
+function editMember(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+
+  currentEditMemberId = id;
+  selectedEditSubType = m.subType;
+
+  // Fill form with current data
+  document.getElementById('editMemberId').value = id;
+  document.getElementById('editName').value = m.name || '';
+  document.getElementById('editPhone').value = m.phone || '';
+  document.getElementById('editAge').value = m.age || '';
+  document.getElementById('editGender').value = m.gender || 'male';
+  document.getElementById('editWeight').value = m.weight || '';
+  document.getElementById('editHeight').value = m.height || '';
+  document.getElementById('editEmail').value = m.email || '';
+  document.getElementById('editEmergency').value = m.emergencyContact || '';
+  document.getElementById('editHealth').value = m.healthNotes || '';
+  document.getElementById('editStartDate').value = m.startDate || '';
+  document.getElementById('editTrainer').value = m.trainer || '';
+  document.getElementById('editTotalPrice').value = m.totalPrice || 0;
+  document.getElementById('editTotalPaid').value = m.totalPaid || 0;
+  document.getElementById('editNotes').value = m.notes || '';
+
+  // Select subscription type
+  document.querySelectorAll('#editSubTypeSelector .sub-type-card').forEach(c => c.classList.remove('selected'));
+  const subTypes = ['daily', 'weekly', 'monthly', 'yearly', 'private'];
+  const idx = subTypes.indexOf(m.subType);
+  if (idx >= 0) {
+    document.querySelectorAll('#editSubTypeSelector .sub-type-card')[idx].classList.add('selected');
+  }
+
+  document.getElementById('editMemberModal').classList.add('show');
+}
+
+function saveMemberEdit() {
+  const m = members.find(x => x.id === currentEditMemberId);
+  if (!m) return;
+
+  const name = document.getElementById('editName').value.trim();
+  const phone = document.getElementById('editPhone').value.trim();
+
+  if (!name) { showToast('❌ الاسم مطلوب', 'error'); return; }
+  if (!phone) { showToast('❌ رقم الهاتف مطلوب', 'error'); return; }
+
+  // Update member data
+  m.name = name;
+  m.phone = phone;
+  m.age = document.getElementById('editAge').value;
+  m.gender = document.getElementById('editGender').value;
+  m.weight = document.getElementById('editWeight').value;
+  m.height = document.getElementById('editHeight').value;
+  m.email = document.getElementById('editEmail').value.trim();
+  m.emergencyContact = document.getElementById('editEmergency').value.trim();
+  m.healthNotes = document.getElementById('editHealth').value.trim();
+  m.subType = selectedEditSubType;
+  m.startDate = document.getElementById('editStartDate').value;
+  m.trainer = document.getElementById('editTrainer').value;
+  m.totalPrice = parseInt(document.getElementById('editTotalPrice').value) || 0;
+  m.totalPaid = parseInt(document.getElementById('editTotalPaid').value) || 0;
+  m.notes = document.getElementById('editNotes').value.trim();
+
+  // Recalculate end date based on new start date and subscription type
+  if (m.startDate) {
+    m.endDate = calculateEndDate(m.startDate, m.subType);
+  }
+
+  // Update payment records with new member name
+  payments.forEach(p => {
+    if (p.memberId === m.id) {
+      p.memberName = m.name;
+    }
+  });
+
+  saveData();
+  closeModal('editMemberModal');
+  showToast(`✅ تم تعديل بيانات "${m.name}" بنجاح`, 'success');
+
+  updateDashboard();
+  renderMembersTable();
+  renderAttendanceTable();
+  renderPaymentsTable();
+  renderDues();
+  renderNotifications();
+  renderRevenueChart();
+  updateDatabaseInfo();
+}
+
+// ============ PAYMENTS ============
+function openPayment(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+
+  currentPaymentMemberId = id;
+  const due = m.totalPrice - m.totalPaid;
+
+  document.getElementById('paymentMemberName').value = m.name;
+  document.getElementById('paymentDueAmount').value = due > 0 ? formatPrice(due) + ' ل.س' : 'لا يوجد مستحقات';
+  document.getElementById('paymentAmount').value = due > 0 ? due : 0;
+  document.getElementById('paymentNote').value = '';
+
+  document.getElementById('paymentModal').classList.add('show');
+}
+
+function processPayment() {
+  const amount = parseInt(document.getElementById('paymentAmount').value);
+  if (!amount || amount <= 0) { showToast('يرجى إدخال مبلغ صحيح', 'error'); return; }
+
+  const m = members.find(x => x.id === currentPaymentMemberId);
+  if (!m) return;
+
+  m.totalPaid = (m.totalPaid || 0) + amount;
+
+  payments.push({
+    id: 'PAY-' + Date.now(),
+    memberId: m.id,
+    memberName: m.name,
+    amount,
+    subType: m.subType,
+    method: document.getElementById('paymentMethodModal').value,
+    date: new Date().toISOString().split('T')[0],
+    note: document.getElementById('paymentNote').value,
+    type: 'payment'
+  });
+
+  saveData();
+  closeModal('paymentModal');
+  showToast(`✅ تم تسجيل ${formatPrice(amount)} ل.س من "${m.name}"`, 'success');
+
+  updateDashboard();
+  renderMembersTable();
+  renderPaymentsTable();
+  renderDues();
+  updateDatabaseInfo();
+}
+
+// ============ RENEWAL ============
+function renewMember(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+
+  currentRenewMemberId = id;
+  document.getElementById('renewMemberName').value = m.name;
+  document.getElementById('renewAmount').value = settings.prices.monthly;
+
+  selectedRenewType = 'monthly';
+  document.querySelectorAll('#renewSubTypeSelector .sub-type-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector('#renewSubTypeSelector .sub-type-card:nth-child(3)').classList.add('selected');
+
+  document.getElementById('renewModal').classList.add('show');
+}
+
+function processRenewal() {
+  const m = members.find(x => x.id === currentRenewMemberId);
+  if (!m) return;
+
+  const amount = parseInt(document.getElementById('renewAmount').value) || 0;
+  const now = new Date();
+  const endDate = new Date(m.endDate);
+  const startDate = endDate > now ? endDate : now;
+  const newEndDate = calculateEndDate(startDate.toISOString().split('T')[0], selectedRenewType);
+
+  m.subType = selectedRenewType;
+  m.startDate = startDate.toISOString().split('T')[0];
+  m.endDate = newEndDate;
+  m.totalPrice = settings.prices[selectedRenewType];
+  m.totalPaid = amount;
+
+  payments.push({
+    id: 'PAY-' + Date.now(),
+    memberId: m.id,
+    memberName: m.name,
+    amount,
+    subType: selectedRenewType,
+    method: 'cash',
+    date: new Date().toISOString().split('T')[0],
+    type: 'renewal'
+  });
+
+  saveData();
+  closeModal('renewModal');
+  showToast(`✅ تم تجديد اشتراك "${m.name}"`, 'success');
+
+  updateDashboard();
+  renderMembersTable();
+  renderPaymentsTable();
+  renderDues();
+  renderRevenueChart();
+  updateDatabaseInfo();
+}
+
+// ============ DELETE MEMBER ============
+function deleteMember(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+
+  if (!confirm(`⚠️ هل أنت متأكد من حذف العضو "${m.name}"؟\n\nسيتم حذف:\n• جميع بيانات العضو\n• سجل المدفوعات\n• سجل الحضور\n\nلا يمكن التراجع عن هذه العملية!`)) return;
+
+  members = members.filter(x => x.id !== id);
+  payments = payments.filter(p => p.memberId !== id);
+
+  Object.keys(attendance).forEach(date => {
+    attendance[date] = attendance[date].filter(mid => mid !== id);
+  });
+
+  saveData();
+  showToast(`🗑️ تم حذف "${m.name}" بنجاح`, 'warning');
+
+  updateDashboard();
+  renderMembersTable();
+  renderAttendanceTable();
+  renderPaymentsTable();
+  renderDues();
+  updateDatabaseInfo();
+}
+
+// ============ ATTENDANCE ============
+function renderAttendanceTable() {
+  const tbody = document.getElementById('attendanceTableBody');
+  const today = new Date().toISOString().split('T')[0];
+  const todayAttendance = attendance[today] || [];
+  const colors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12', '#1abc9c'];
+
+  const activeMembers = members.filter(m => getMemberStatus(m) !== 'expired');
+
+  if (activeMembers.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-light);">لا يوجد أعضاء نشطون</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = activeMembers.map((m, i) => {
+    const isPresent = todayAttendance.includes(m.id);
+    const initials = m.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>
+        <div class="member-name-cell">
+          <div class="member-avatar" style="background:${colors[i % colors.length]};width:28px;height:28px;font-size:10px;">${initials}</div>
+          <span style="font-weight:700;">${m.name}</span>
+        </div>
+      </td>
+      <td>${m.phone}</td>
+      <td>${getSubTypeBadge(m.subType)}</td>
+      <td>${getStatusBadge(getMemberStatus(m))}</td>
+      <td>
+        <button class="btn btn-sm ${isPresent ? 'btn-danger' : 'btn-success'}" onclick="toggleAttendance('${m.id}', this)">
+          ${isPresent ? '❌ إلغاء' : '✅ حضور'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleAttendance(memberId, btn) {
+  const today = new Date().toISOString().split('T')[0];
+  if (!attendance[today]) attendance[today] = [];
+
+  const idx = attendance[today].indexOf(memberId);
+  if (idx > -1) {
+    attendance[today].splice(idx, 1);
+    btn.className = 'btn btn-sm btn-success';
+    btn.innerHTML = '✅ حضور';
+    showToast('تم إلغاء الحضور', 'warning');
+  } else {
+    attendance[today].push(memberId);
+    btn.className = 'btn btn-sm btn-danger';
+    btn.innerHTML = '❌ إلغاء';
+    const m = members.find(x => x.id === memberId);
+    showToast(`✅ تم تسجيل حضور "${m?.name}"`, 'success');
+  }
+
+  saveData();
+}
+
+function filterAttendanceList() {
+  const search = document.getElementById('attendanceSearch').value.trim().toLowerCase();
+  const filtered = members.filter(m =>
+    getMemberStatus(m) !== 'expired' &&
+    (m.name.toLowerCase().includes(search) || m.phone.includes(search))
+  );
+
+  const today = new Date().toISOString().split('T')[0];
+  const todayAttendance = attendance[today] || [];
+  const tbody = document.getElementById('attendanceTableBody');
+  const colors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12'];
+
+  tbody.innerHTML = filtered.map((m, i) => {
+    const isPresent = todayAttendance.includes(m.id);
+    const initials = m.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><div class="member-name-cell"><div class="member-avatar" style="background:${colors[i % colors.length]};width:28px;height:28px;font-size:10px;">${initials}</div><span style="font-weight:700;">${m.name}</span></div></td>
+      <td>${m.phone}</td>
+      <td>${getSubTypeBadge(m.subType)}</td>
+      <td>${getStatusBadge(getMemberStatus(m))}</td>
+      <td><button class="btn btn-sm ${isPresent ? 'btn-danger' : 'btn-success'}" onclick="toggleAttendance('${m.id}', this)">${isPresent ? '❌ إلغاء' : '✅ حضور'}</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ============ PAYMENTS TABLE ============
+function renderPaymentsTable() {
+  const tbody = document.getElementById('paymentsTableBody');
+  const sorted = [...payments].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  if (sorted.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-light);">لا توجد مدفوعات</td></tr>';
+  } else {
+    tbody.innerHTML = sorted.map((p, i) => {
+      const typeLabel = p.type === 'renewal' ? '🔄 تجديد' : p.type === 'subscription' ? '🎫 اشتراك' : '💰 دفعة';
+      return `<tr>
+        <td>${i + 1}</td>
+        <td style="font-weight:700;">${p.memberName}</td>
+        <td style="font-weight:800;color:var(--success);">${formatPrice(p.amount)} ل.س</td>
+        <td>${getSubTypeBadge(p.subType)}</td>
+        <td>${p.method === 'cash' ? '💵 نقداً' : p.method === 'card' ? '💳 بطاقة' : '🏦 تحويل'}</td>
+        <td>${formatDate(new Date(p.date))}</td>
+        <td><span class="badge badge-active">${typeLabel}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  const totalPayments = payments.reduce((sum, p) => sum + p.amount, 0);
+  const now = new Date();
+  const thisMonth = payments.filter(p => {
+    const d = new Date(p.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).reduce((sum, p) => sum + p.amount, 0);
+
+  const totalDues = members.reduce((sum, m) => sum + Math.max(0, m.totalPrice - m.totalPaid), 0);
+
+  document.getElementById('totalPayments').textContent = formatPrice(totalPayments);
+  document.getElementById('pendingPayments').textContent = formatPrice(totalDues);
+  document.getElementById('thisMonthPayments').textContent = formatPrice(thisMonth);
+}
+
+// ============ DUES ============
+function renderDues() {
+  const container = document.getElementById('duesContainer');
+  const membersWithDues = members.filter(m => (m.totalPrice - m.totalPaid) > 0);
+  const colors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12'];
+
+  if (membersWithDues.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">✅</div>
+        <h3>لا توجد استحقاقات</h3>
+        <p>جميع الأعضاء مسددون</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = membersWithDues.map((m, i) => {
+    const due = m.totalPrice - m.totalPaid;
+    const status = getMemberStatus(m);
+    const initials = m.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+
+    return `
+      <div class="notification-item" style="margin-bottom:8px;">
+        <div class="member-avatar" style="background:${colors[i % colors.length]};width:36px;height:36px;font-size:12px;">${initials}</div>
+        <div style="flex:1;min-width:0;">
+          <h4 style="font-weight:700;color:white;">${m.name}</h4>
+          <p style="font-size:10px;">${m.phone} • ${getSubTypeBadge(m.subType)} ${getStatusBadge(status)}</p>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:14px;font-weight:900;color:var(--primary);">${formatPrice(due)}</div>
+          <div style="font-size:9px;color:var(--text-light);">ل.س</div>
+          <div class="progress-bar" style="width:70px;margin-top:3px;">
+            <div class="progress-fill" style="width:${Math.min((m.totalPaid / m.totalPrice) * 100, 100)}%;background:var(--gradient1);"></div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-success" onclick="openPayment('${m.id}')" style="margin-right:6px;">💰</button>
+      </div>`;
+  }).join('');
+}
+
+// ============ DASHBOARD ============
+function updateDashboard() {
+  const now = new Date();
+  const active = members.filter(m => getMemberStatus(m) === 'active').length;
+  const expiring = members.filter(m => getMemberStatus(m) === 'expiring').length;
+  const totalRev = payments.reduce((sum, p) => sum + p.amount, 0);
+
+  const thisMonthMembers = members.filter(m => {
+    const d = new Date(m.registeredAt);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+
+  document.getElementById('totalMembers').textContent = members.length;
+  document.getElementById('activeMembers').textContent = active;
+  document.getElementById('expiringSoon').textContent = expiring;
+  document.getElementById('totalRevenue').textContent = formatPrice(totalRev);
+  document.getElementById('newMembersMonth').textContent = thisMonthMembers;
+
+  document.getElementById('dailySubs').textContent = members.filter(m => m.subType === 'daily' && getMemberStatus(m) !== 'expired').length;
+  document.getElementById('weeklySubs').textContent = members.filter(m => m.subType === 'weekly' && getMemberStatus(m) !== 'expired').length;
+  document.getElementById('monthlySubs').textContent = members.filter(m => m.subType === 'monthly' && getMemberStatus(m) !== 'expired').length;
+
+  const recent = [...members].sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt)).slice(0, 5);
+  const colors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12'];
+
+  document.getElementById('recentMembers').innerHTML = recent.length > 0 ? recent.map((m, i) => {
+    const initials = m.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+    return `<div class="notification-item" onclick="viewMember('${m.id}')" style="cursor:pointer;">
+      <div class="member-avatar" style="background:${colors[i % colors.length]};width:30px;height:30px;font-size:10px;">${initials}</div>
+      <div class="notification-content">
+        <h4>${m.name}</h4>
+        <p>${getSubTypeBadge(m.subType)}</p>
+      </div>
+    </div>`;
+  }).join('') : '<p style="text-align:center;color:var(--text-light);padding:12px;">لا يوجد أعضاء</p>';
+}
+
+// ============ REVENUE CHART ============
+function renderRevenueChart() {
+  const chart = document.getElementById('revenueChart');
+  const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const currentMonth = new Date().getMonth();
+  const gradients = [
+    'linear-gradient(180deg, #e74c3c, #c0392b)',
+    'linear-gradient(180deg, #3498db, #2980b9)',
+    'linear-gradient(180deg, #2ecc71, #27ae60)',
+    'linear-gradient(180deg, #9b59b6, #8e44ad)',
+    'linear-gradient(180deg, #f39c12, #e67e22)',
+    'linear-gradient(180deg, #1abc9c, #16a085)'
+  ];
+
+  const monthsData = [];
+  for (let i = 5; i >= 0; i--) {
+    const m = (currentMonth - i + 12) % 12;
+    const y = new Date().getFullYear();
+    const revenue = payments.filter(p => {
+      const d = new Date(p.date);
+      return d.getMonth() === m && d.getFullYear() === y;
+    }).reduce((sum, p) => sum + p.amount, 0);
+    monthsData.push({ month: months[m], revenue });
+  }
+
+  const maxRevenue = Math.max(...monthsData.map(d => d.revenue), 1);
+
+  chart.innerHTML = monthsData.map((d, i) => {
+    const height = Math.max((d.revenue / maxRevenue) * 100, 5);
+    return `<div class="bar-wrapper">
+      <div class="bar" style="height:${height}%;background:${gradients[i % gradients.length]};">
+        <div class="bar-value">${d.revenue > 0 ? formatPrice(d.revenue) : '-'}</div>
+      </div>
+      <div class="bar-label">${d.month}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============ NOTIFICATIONS ============
+function renderNotifications() {
+  const list = document.getElementById('notificationsList');
+  let notifications = [];
+
+  members.filter(m => getMemberStatus(m) === 'expiring').forEach(m => {
+    notifications.push({
+      icon: '⚠️',
+      iconBg: 'rgba(243,156,18,0.15)',
+      title: `اشتراك "${m.name}" ينتهي قريباً`,
+      desc: `تاريخ الانتهاء: ${formatDate(new Date(m.endDate))}`,
+      time: 'قريباً',
+      priority: 2
+    });
+  });
+
+  members.filter(m => getMemberStatus(m) === 'expired').forEach(m => {
+    notifications.push({
+      icon: '❌',
+      iconBg: 'rgba(231,76,60,0.15)',
+      title: `انتهى اشتراك "${m.name}"`,
+      desc: `انتهى في: ${formatDate(new Date(m.endDate))}`,
+      time: 'منتهي',
+      priority: 1
+    });
+  });
+
+  members.filter(m => (m.totalPrice - m.totalPaid) > 0).forEach(m => {
+    notifications.push({
+      icon: '💰',
+      iconBg: 'rgba(231,76,60,0.15)',
+      title: `مبلغ مستحق على "${m.name}"`,
+      desc: `المتبقي: ${formatPrice(m.totalPrice - m.totalPaid)} ل.س`,
+      time: 'مستحق',
+      priority: 3
+    });
+  });
+
+  if (notifications.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🔔</div>
+        <h3>لا توجد إشعارات</h3>
+        <p>كل شيء على ما يرام!</p>
+      </div>`;
+  } else {
+    notifications.sort((a, b) => a.priority - b.priority);
+    list.innerHTML = notifications.map(n => `
+      <li class="notification-item">
+        <div class="notification-icon" style="background:${n.iconBg};">${n.icon}</div>
+        <div class="notification-content">
+          <h4>${n.title}</h4>
+          <p>${n.desc}</p>
+        </div>
+        <span class="notification-time">${n.time}</span>
+      </li>
+    `).join('');
+  }
+
+  document.getElementById('notifBadge').textContent = notifications.length;
+}
+
+// ============ REPORTS ============
+function generateReport(type) {
+  const output = document.getElementById('reportOutput');
+  const title = document.getElementById('reportTitle');
+  const content = document.getElementById('reportContent');
+  output.style.display = 'block';
+
+  switch (type) {
+    case 'members':
+      title.innerHTML = '👥 تقرير الأعضاء';
+      content.innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">إجمالي الأعضاء</div><div class="value">${members.length}</div></div>
+          <div class="detail-item"><div class="label">نشطون</div><div class="value">${members.filter(m => getMemberStatus(m) === 'active').length}</div></div>
+          <div class="detail-item"><div class="label">قريب الانتهاء</div><div class="value">${members.filter(m => getMemberStatus(m) === 'expiring').length}</div></div>
+          <div class="detail-item"><div class="label">منتهية</div><div class="value">${members.filter(m => getMemberStatus(m) === 'expired').length}</div></div>
+          <div class="detail-item"><div class="label">يومي</div><div class="value">${members.filter(m => m.subType === 'daily').length}</div></div>
+          <div class="detail-item"><div class="label">أسبوعي</div><div class="value">${members.filter(m => m.subType === 'weekly').length}</div></div>
+          <div class="detail-item"><div class="label">شهري</div><div class="value">${members.filter(m => m.subType === 'monthly').length}</div></div>
+          <div class="detail-item"><div class="label">سنوي</div><div class="value">${members.filter(m => m.subType === 'yearly').length}</div></div>
+          <div class="detail-item"><div class="label">تدريب خاص</div><div class="value">${members.filter(m => m.subType === 'private').length}</div></div>
+          <div class="detail-item"><div class="label">ذكور</div><div class="value">${members.filter(m => m.gender === 'male').length}</div></div>
+        </div>`;
+      break;
+
+    case 'financial':
+      title.innerHTML = '💰 التقرير المالي';
+      const totalRev = payments.reduce((s, p) => s + p.amount, 0);
+      const totalDues = members.reduce((s, m) => s + Math.max(0, m.totalPrice - m.totalPaid), 0);
+      content.innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">إجمالي الإيرادات</div><div class="value" style="color:var(--success);">${formatPrice(totalRev)} ل.س</div></div>
+          <div class="detail-item"><div class="label">المبالغ المستحقة</div><div class="value" style="color:var(--primary);">${formatPrice(totalDues)} ل.س</div></div>
+          <div class="detail-item"><div class="label">الإيراد المتوقع</div><div class="value">${formatPrice(totalRev + totalDues)} ل.س</div></div>
+          <div class="detail-item"><div class="label">عدد العمليات</div><div class="value">${payments.length}</div></div>
+        </div>`;
+      break;
+
+    case 'subscriptions':
+      title.innerHTML = '🎫 تقرير الاشتراكات';
+      const types = ['daily', 'weekly', 'monthly', 'yearly', 'private'];
+      const typeNames = { daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري', yearly: 'سنوي', private: 'تدريب خاص' };
+      content.innerHTML = types.map(t => {
+        const count = members.filter(m => m.subType === t).length;
+        const pct = members.length > 0 ? Math.round((count / members.length) * 100) : 0;
+        return `<div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+            <span style="font-weight:700;">${typeNames[t]}</span>
+            <span style="color:var(--accent);font-weight:800;">${count} عضو (${pct}%)</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:var(--gradient1);"></div></div>
+        </div>`;
+      }).join('');
+      break;
+
+    case 'attendance':
+      title.innerHTML = '📅 تقرير الحضور';
+      const last7days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().split('T')[0];
+        const count = (attendance[key] || []).length;
+        last7days.push({ date: formatDate(d), count });
+      }
+      content.innerHTML = last7days.map(d => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);">
+          <span style="font-weight:700;">${d.date}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:${members.length > 0 ? (d.count / members.length) * 100 : 0}%;background:var(--gradient2);"></div></div>
+            <span style="font-weight:800;color:var(--success);min-width:25px;">${d.count}</span>
+          </div>
+        </div>
+      `).join('');
+      break;
+
+    case 'expiring':
+      title.innerHTML = '⏰ الاشتراكات المنتهية';
+      const expMembers = members.filter(m => getMemberStatus(m) !== 'active');
+      content.innerHTML = expMembers.length > 0 ? `
+        <div class="table-container">
+          <table class="members-table">
+            <thead><tr><th>العضو</th><th>الهاتف</th><th>الاشتراك</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
+            <tbody>${expMembers.map(m => `<tr>
+              <td style="font-weight:700;">${m.name}</td>
+              <td>${m.phone}</td>
+              <td>${getSubTypeBadge(m.subType)}</td>
+              <td>${formatDate(new Date(m.endDate))}</td>
+              <td>${getStatusBadge(getMemberStatus(m))}</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>` : '<p style="text-align:center;color:var(--text-light);padding:12px;">لا توجد اشتراكات منتهية ✅</p>';
+      break;
+  }
+}
+
+// ============ EXPORT MEMBERS ============
+function exportMembers() {
+  let csv = 'الاسم,الهاتف,نوع الاشتراك,تاريخ البدء,تاريخ الانتهاء,المدفوع,المستحق\n';
+  members.forEach(m => {
+    const due = m.totalPrice - m.totalPaid;
+    const typeNames = { daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري', yearly: 'سنوي', private: 'تدريب خاص' };
+    csv += `${m.name},${m.phone},${typeNames[m.subType]},${m.startDate},${m.endDate},${m.totalPaid},${due}\n`;
+  });
+
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `اعضاء_النادي_${new Date().toISOString().split('T')[0]}.csv`;
+  link.click();
+  showToast('✅ تم تصدير البيانات', 'success');
+}
+
+// ============ DATABASE MANAGEMENT ============
+function updateDatabaseInfo() {
+  document.getElementById('dbMembersCount').textContent = members.length;
+  document.getElementById('dbPaymentsCount').textContent = payments.length;
+  document.getElementById('dbAttendanceCount').textContent = Object.keys(attendance).length;
+
+  const data = { members, payments, attendance, settings };
+  const size = new Blob([JSON.stringify(data)]).size;
+  const sizeStr = size < 1024 ? size + ' B' : size < 1024 * 1024 ? (size / 1024).toFixed(2) + ' KB' : (size / (1024 * 1024)).toFixed(2) + ' MB';
+  document.getElementById('dbSize').textContent = sizeStr;
+}
+
+function exportDatabase() {
+  const data = {
+    version: '1.1',
+    exportDate: new Date().toISOString(),
+    developer: 'أحمد عمران',
+    members,
+    payments,
+    attendance,
+    settings
+  };
+
+  const jsonStr = JSON.stringify(data, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  const dateStr = new Date().toISOString().split('T')[0];
+  link.download = `power_gym_backup_${dateStr}.json`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  showToast('✅ تم حفظ نسخة احتياطية بنجاح', 'success');
+}
+
+function importDatabase(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!confirm('⚠️ سيتم استبدال جميع البيانات الحالية بالبيانات المستوردة. هل أنت متأكد؟')) {
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      if (!data.members || !Array.isArray(data.members)) {
+        throw new Error('ملف غير صالح');
+      }
+
+      members = data.members || [];
+      payments = data.payments || [];
+      attendance = data.attendance || {};
+      if (data.settings) {
+        settings = data.settings;
+        localStorage.setItem('gym_settings', JSON.stringify(settings));
+      }
+
+      saveData();
+      updatePricesFromSettings();
+      updateDashboard();
+      renderMembersTable();
+      renderAttendanceTable();
+      renderPaymentsTable();
+      renderDues();
+      renderNotifications();
+      renderRevenueChart();
+      updateDatabaseInfo();
+
+      showToast(`✅ تم استرجاع ${members.length} عضو و ${payments.length} دفعة`, 'success');
+    } catch (err) {
+      showToast('❌ خطأ في قراءة الملف: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============ SETTINGS ============
+function saveSettings() {
+  settings.prices = {
+    daily: parseInt(document.getElementById('priceDaily').value) || 5000,
+    weekly: parseInt(document.getElementById('priceWeekly').value) || 25000,
+    monthly: parseInt(document.getElementById('priceMonthly').value) || 100000,
+    yearly: parseInt(document.getElementById('priceYearly').value) || 1000000,
+    private: parseInt(document.getElementById('pricePrivate').value) || 250000,
+  };
+  settings.clubName = document.getElementById('clubName').value;
+  settings.clubPhone = document.getElementById('clubPhone').value;
+  settings.clubAddress = document.getElementById('clubAddress').value;
+
+  localStorage.setItem('gym_settings', JSON.stringify(settings));
+  updatePricesFromSettings();
+  showToast('✅ تم حفظ الإعدادات', 'success');
+}
+
+function updatePricesFromSettings() {
+  document.getElementById('priceDaily').value = settings.prices.daily;
+  document.getElementById('priceWeekly').value = settings.prices.weekly;
+  document.getElementById('priceMonthly').value = settings.prices.monthly;
+  document.getElementById('priceYearly').value = settings.prices.yearly;
+  document.getElementById('pricePrivate').value = settings.prices.private;
+
+  const cards = document.querySelectorAll('#subTypeSelector .sub-type-card');
+  if (cards.length >= 5) {
+    cards[0].dataset.price = settings.prices.daily;
+    cards[1].dataset.price = settings.prices.weekly;
+    cards[2].dataset.price = settings.prices.monthly;
+    cards[3].dataset.price = settings.prices.yearly;
+    cards[4].dataset.price = settings.prices.private;
+
+    cards[0].querySelector('.sub-price').textContent = formatPrice(settings.prices.daily) + ' ل.س';
+    cards[1].querySelector('.sub-price').textContent = formatPrice(settings.prices.weekly) + ' ل.س';
+    cards[2].querySelector('.sub-price').textContent = formatPrice(settings.prices.monthly) + ' ل.س';
+    cards[3].querySelector('.sub-price').textContent = formatPrice(settings.prices.yearly) + ' ل.س';
+    cards[4].querySelector('.sub-price').textContent = formatPrice(settings.prices.private) + ' ل.س';
+  }
+}
+
+function clearAllData() {
+  if (!confirm('⚠️ هل أنت متأكد من حذف جميع البيانات؟')) return;
+  if (!confirm('⚠️ تأكيد نهائي: سيتم حذف كل شيء!')) return;
+
+  members = [];
+  payments = [];
+  attendance = {};
+  saveData();
+
+  updateDashboard();
+  renderMembersTable();
+  renderAttendanceTable();
+  renderPaymentsTable();
+  renderDues();
+  renderNotifications();
+  renderRevenueChart();
+  updateDatabaseInfo();
+  showToast('🗑️ تم حذف جميع البيانات', 'error');
+}
+
+// ============ MODALS ============
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+// ============ DEVELOPER BADGE ============
+function showDeveloperInfo() {
+  showToast('✨ تم تطوير هذا النظام بواسطة: أحمد عمران - مبرمج ومصمم تطبيقات', 'info');
+}
+
+// ============ UTILITIES ============
+function saveData() {
+  localStorage.setItem('gym_members', JSON.stringify(members));
+  localStorage.setItem('gym_payments', JSON.stringify(payments));
+  localStorage.setItem('gym_attendance', JSON.stringify(attendance));
+}
+
+function formatDate(date) {
+  if (!date) return '-';
+  const d = new Date(date);
+  return d.toLocaleDateString('ar-SY', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatPrice(num) {
+  return new Intl.NumberFormat('ar-SY').format(num || 0);
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+</script>
+
+</body>
+</html>

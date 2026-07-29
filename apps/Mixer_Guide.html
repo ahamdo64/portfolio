@@ -1,0 +1,992 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل نظام خلاط الخرسانة - PLC Delta DVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .toc h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-right: 20px;
+        }
+
+        .toc li {
+            margin: 10px 0;
+        }
+
+        .toc a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc a:hover {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        section {
+            margin-bottom: 40px;
+            page-break-inside: avoid;
+        }
+
+        h2 {
+            color: #667eea;
+            border-right: 5px solid #667eea;
+            padding-right: 15px;
+            margin: 30px 0 20px 0;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 25px 0 15px 0;
+            font-size: 1.4em;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-right: 5px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-right: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-right: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            border: 2px solid #ddd;
+            padding: 12px;
+            text-align: right;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tr:hover {
+            background: #e9ecef;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+            text-align: left;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .code-block .comment {
+            color: #68d391;
+        }
+
+        .code-block .instruction {
+            color: #63b3ed;
+            font-weight: bold;
+        }
+
+        .code-block .address {
+            color: #f6ad55;
+        }
+
+        .ladder-network {
+            background: #fff;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .ladder-title {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: -20px -20px 15px -20px;
+            font-weight: bold;
+        }
+
+        .step-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .step-number {
+            background: white;
+            color: #667eea;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-left: 15px;
+        }
+
+        .flow-diagram {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .flow-step {
+            display: inline-block;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 15px 25px;
+            margin: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .flow-step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .flow-arrow {
+            font-size: 2em;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-right: 30px;
+        }
+
+        li {
+            margin: 10px 0;
+        }
+
+        .highlight {
+            background: #fffacd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .no-print {
+                display: none;
+            }
+            
+            section {
+                page-break-inside: avoid;
+            }
+            
+            .code-block {
+                page-break-inside: avoid;
+                border: 1px solid #ddd;
+            }
+        }
+
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+
+        .print-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .footer {
+            background: #2d3748;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <button class="print-btn no-print" onclick="window.print()">
+        📄 طباعة الدليل
+    </button>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏗️ نظام خلاط الخرسانة الآلي</h1>
+            <p>دليل البرمجة والتشغيل - متحكم Delta DVP PLC</p>
+            <p style="margin-top: 10px; font-size: 1em;">برنامج كامل بلغة Ladder Diagram</p>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc">
+            <h2>📑 محتويات الدليل</h2>
+            <ul>
+                <li><a href="#intro">1. مقدمة عن النظام</a></li>
+                <li><a href="#io">2. جدول المدخلات والمخارج</a></li>
+                <li><a href="#variables">3. المتغيرات والمسجلات</a></li>
+                <li><a href="#steps">4. خطوات العمل</a></li>
+                <li><a href="#code">5. الكود الكامل (Ladder)</a></li>
+                <li><a href="#networks">6. شرح الشبكات التفصيلي</a></li>
+                <li><a href="#flow">7. مخطط التسلسل</a></li>
+                <li><a href="#install">8. خطوات التثبيت</a></li>
+                <li><a href="#troubleshoot">9. حل المشاكل</a></li>
+            </ul>
+        </div>
+
+        <!-- Introduction -->
+        <section id="intro">
+            <h2>1. مقدمة عن النظام</h2>
+            <div class="info-box">
+                <strong>الوظيفة:</strong> نظام آلي كامل للتحكم في خلاط خرسانة يقوم بتعبئة المواد (بحص، رمل، اسمنت، ماء) بأوزان محددة مسبقاً، ثم خلطها لمدة زمنية معينة، وأخيراً تفريغ الخليط.
+            </div>
+            
+            <h3>المميزات:</h3>
+            <ul>
+                <li>✅ تحكم آلي كامل في دورة الخلط</li>
+                <li>✅ مراقبة الأوزان عبر خلايا وزن تناظرية</li>
+                <li>✅ إمكانية تحديد الأوزان والزمن من قبل المستخدم</li>
+                <li>✅ زر طوارئ لإيقاف النظام فوراً</li>
+                <li>✅ تسلسل منطقي يمنع التداخل بين العمليات</li>
+            </ul>
+        </section>
+
+        <!-- I/O Table -->
+        <section id="io">
+            <h2>2. جدول المدخلات والمخارج (I/O Mapping)</h2>
+            
+            <h3>المدخلات الرقمية (Digital Inputs):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>العنوان</th>
+                        <th>الوظيفة</th>
+                        <th>النوع</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="highlight">X0</td>
+                        <td>زر بدء الدورة</td>
+                        <td>NO Push Button</td>
+                        <td>تشغيل النظام</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">X1</td>
+                        <td>زر الإيقاف/إعادة التعيين</td>
+                        <td>NO Push Button</td>
+                        <td>طوارئ/Reset</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>المخارج الرقمية (Digital Outputs):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>العنوان</th>
+                        <th>الوظيفة</th>
+                        <th>نوع الجهاز</th>
+                        <th>الاستخدام</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="highlight">Y0</td>
+                        <td>صمام تعبئة البحص</td>
+                        <td>Solenoid Valve</td>
+                        <td>التحكم في تدفق البحص</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">Y1</td>
+                        <td>صمام تعبئة الرمل</td>
+                        <td>Solenoid Valve</td>
+                        <td>التحكم في تدفق الرمل</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">Y2</td>
+                        <td>صمام تعبئة الاسمنت</td>
+                        <td>Solenoid Valve</td>
+                        <td>التحكم في تدفق الاسمنت</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">Y3</td>
+                        <td>صمام تعبئة الماء</td>
+                        <td>Solenoid Valve</td>
+                        <td>التحكم في تدفق الماء</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">Y4</td>
+                        <td>موتور الخلاط</td>
+                        <td>Motor Contactor</td>
+                        <td>تشغيل عملية الخلط</td>
+                    </tr>
+                    <tr>
+                        <td class="highlight">Y5</td>
+                        <td>صمام التفريغ</td>
+                        <td>Solenoid Valve</td>
+                        <td>تفريغ الخليط النهائي</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Variables -->
+        <section id="variables">
+            <h2>3. المتغيرات والمسجلات (Memory Mapping)</h2>
+            
+            <h3>مسجلات الأوزان (Weight Registers):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المتغير</th>
+                        <th>الوظيفة</th>
+                        <th>النطاق</th>
+                        <th>المصدر</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>D10</td>
+                        <td>الوزن الفعلي للبحص</td>
+                        <td>0-1000 كغ</td>
+                        <td>خلية وزن 1</td>
+                    </tr>
+                    <tr>
+                        <td>D11</td>
+                        <td>الوزن الفعلي للرمل</td>
+                        <td>0-1000 كغ</td>
+                        <td>خلية وزن 2</td>
+                    </tr>
+                    <tr>
+                        <td>D12</td>
+                        <td>الوزن الفعلي للاسمنت</td>
+                        <td>0-500 كغ</td>
+                        <td>خلية وزن 3</td>
+                    </tr>
+                    <tr>
+                        <td>D13</td>
+                        <td>الوزن الفعلي للماء</td>
+                        <td>0-300 لتر</td>
+                        <td>خلية وزن 4</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>مسجلات الإعداد (Setpoint Registers):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المتغير</th>
+                        <th>الوظيفة</th>
+                        <th>مثال</th>
+                        <th>كيفية الإدخال</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>D20</td>
+                        <td>الوزن المطلوب للبحص</td>
+                        <td>100 كغ</td>
+                        <td>HMI / أزرار</td>
+                    </tr>
+                    <tr>
+                        <td>D21</td>
+                        <td>الوزن المطلوب للرمل</td>
+                        <td>80 كغ</td>
+                        <td>HMI / أزرار</td>
+                    </tr>
+                    <tr>
+                        <td>D22</td>
+                        <td>الوزن المطلوب للاسمنت</td>
+                        <td>50 كغ</td>
+                        <td>HMI / أزرار</td>
+                    </tr>
+                    <tr>
+                        <td>D23</td>
+                        <td>الوزن المطلوب للماء</td>
+                        <td>30 لتر</td>
+                        <td>HMI / أزرار</td>
+                    </tr>
+                    <tr>
+                        <td>D24</td>
+                        <td>زمن الخلط (ثواني)</td>
+                        <td>60 ثانية</td>
+                        <td>HMI / أزرار</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>مسجلات التحكم الداخلية (Internal Registers):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المتغير</th>
+                        <th>الوظيفة</th>
+                        <th>القيم</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>D30</td>
+                        <td>سجل الخطوات (Step Counter)</td>
+                        <td>0-7</td>
+                    </tr>
+                    <tr>
+                        <td>D60</td>
+                        <td>عداد ثواني الخلط</td>
+                        <td>0-D24</td>
+                    </tr>
+                    <tr>
+                        <td>D70</td>
+                        <td>عداد ثواني التفريغ</td>
+                        <td>0-15</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>المؤقتات (Timers):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المؤقت</th>
+                        <th>الوظيفة</th>
+                        <th>الزمن</th>
+                        <th>الدقة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>T0</td>
+                        <td>مؤقت التفريغ</td>
+                        <td>15 ثانية</td>
+                        <td>100ms</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Steps -->
+        <section id="steps">
+            <h2>4. خطوات العمل (Operation Steps)</h2>
+            
+            <div class="step-box">
+                <div class="step-number">0</div>
+                <div><strong>الانتظار (Wait)</strong> - النظام في حالة استعداد، ينتظر أمر البدء</div>
+            </div>
+
+            <div class="step-box">
+                <div class="step-number">1</div>
+                <div><strong>تعبئة البحص (Gravel Filling)</strong> - فتح الصمام Y0 حتى الوصول للوزن المطلوب D20</div>
+            </div>
+
+            <div class="step-box">
+                <div class="step-number">2</div>
+                <div><strong>تعبئة الرمل (Sand Filling)</strong> - فتح الصمام Y1 حتى الوصول للوزن المطلوب D21</div>
+            </div>
+
+            <div class="step-box">
+                <div class="step-number">3</div>
+                <div><strong>تعبئة الاسمنت (Cement Filling)</strong> - فتح الصمام Y2 حتى الوصول للوزن المطلوب D22</div>
+            </div>
+
+            <div class="step-box">
+                <div class="step-number">4</div>
+                <div><strong>تعبئة الماء (Water Filling)</strong> - فتح الصمام Y3 حتى الوصول للوزن المطلوب D23</div>
+            </div>
+
+            <div class="step-box">
+                <div class="step-number">5</div>
+                <div><strong>الخلط (Mixing)</strong> - تشغيل الخلاط Y4 لمدة D24 ثانية</div>
+            </div>
+
+            <div class="step-box">
+                <div class="step-number">6</div>
+                <div><strong>التفريغ (Discharging)</strong> - فتح صمام التفريغ Y5 لمدة 15 ثانية</div>
+            </div>
+
+            <div class="step-box">
+                <div class="step-number">7</div>
+                <div><strong>الانتهاء (Complete)</strong> - انتظار إعادة التعيين للبدء من جديد</div>
+            </div>
+        </section>
+
+        <!-- Complete Code -->
+        <section id="code">
+            <h2>5. الكود الكامل (Ladder Diagram Code)</h2>
+            <div class="info-box">
+                <strong>ملاحظة:</strong> هذا الكود جاهز للنسخ في برنامج WPLSoft أو ISPSoft
+            </div>
+
+            <div class="code-block">
+<span class="comment">; ==========================================</span>
+<span class="comment">; خلاط الخرسانة - Delta DVP Series</span>
+<span class="comment">; البرنامج الكامل بلغة Instruction List</span>
+<span class="comment">; ==========================================</span>
+
+<span class="comment">; --- الشبكة 1: بدء الدورة ---</span>
+<span class="instruction">LD</span>      <span class="address">X0</span>
+<span class="instruction">AND=</span>    <span class="address">D30</span> <span class="address">0</span>
+<span class="instruction">MOV</span>     <span class="address">1</span> <span class="address">D30</span>
+
+<span class="comment">; --- الشبكة 2: إعادة التعيين ---</span>
+<span class="instruction">LD</span>      <span class="address">X1</span>
+<span class="instruction">MOV</span>     <span class="address">0</span> <span class="address">D30</span>
+<span class="instruction">RST</span>     <span class="address">Y0</span>
+<span class="instruction">RST</span>     <span class="address">Y1</span>
+<span class="instruction">RST</span>     <span class="address">Y2</span>
+<span class="instruction">RST</span>     <span class="address">Y3</span>
+<span class="instruction">RST</span>     <span class="address">Y4</span>
+<span class="instruction">RST</span>     <span class="address">Y5</span>
+
+<span class="comment">; --- الشبكة 3: تعبئة البحص ---</span>
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">1</span>
+<span class="instruction">OUT</span>     <span class="address">Y0</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D10</span> <span class="address">D20</span>
+<span class="instruction">RST</span>     <span class="address">Y0</span>
+<span class="instruction">MOV</span>     <span class="address">2</span> <span class="address">D30</span>
+
+<span class="comment">; --- الشبكة 4: تعبئة الرمل ---</span>
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">2</span>
+<span class="instruction">OUT</span>     <span class="address">Y1</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D11</span> <span class="address">D21</span>
+<span class="instruction">RST</span>     <span class="address">Y1</span>
+<span class="instruction">MOV</span>     <span class="address">3</span> <span class="address">D30</span>
+
+<span class="comment">; --- الشبكة 5: تعبئة الاسمنت ---</span>
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">3</span>
+<span class="instruction">OUT</span>     <span class="address">Y2</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D12</span> <span class="address">D22</span>
+<span class="instruction">RST</span>     <span class="address">Y2</span>
+<span class="instruction">MOV</span>     <span class="address">4</span> <span class="address">D30</span>
+
+<span class="comment">; --- الشبكة 6: تعبئة الماء ---</span>
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">4</span>
+<span class="instruction">OUT</span>     <span class="address">Y3</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D13</span> <span class="address">D23</span>
+<span class="instruction">RST</span>     <span class="address">Y3</span>
+<span class="instruction">MOV</span>     <span class="address">5</span> <span class="address">D30</span>
+
+<span class="comment">; --- الشبكة 7: الخلط ---</span>
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">5</span>
+<span class="instruction">OUT</span>     <span class="address">Y4</span>
+<span class="instruction">LD</span>      <span class="address">M8013</span>
+<span class="instruction">AND=</span>    <span class="address">D30</span> <span class="address">5</span>
+<span class="instruction">INC</span>     <span class="address">D60</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D60</span> <span class="address">D24</span>
+<span class="instruction">RST</span>     <span class="address">Y4</span>
+<span class="instruction">RST</span>     <span class="address">D60</span>
+<span class="instruction">MOV</span>     <span class="address">6</span> <span class="address">D30</span>
+
+<span class="comment">; --- الشبكة 8: التفريغ ---</span>
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">6</span>
+<span class="instruction">OUT</span>     <span class="address">Y5</span>
+<span class="instruction">OUT</span>     <span class="address">T0</span> <span class="address">K150</span>
+<span class="instruction">LD</span>      <span class="address">T0</span>
+<span class="instruction">RST</span>     <span class="address">Y5</span>
+<span class="instruction">MOV</span>     <span class="address">7</span> <span class="address">D30</span>
+
+<span class="instruction">END</span>
+            </div>
+        </section>
+
+        <!-- Networks Explanation -->
+        <section id="networks">
+            <h2>6. شرح الشبكات التفصيلي</h2>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 1: بدء الدورة (Start Cycle)</div>
+                <p><strong>الوظيفة:</strong> بدء النظام عند الضغط على زر البدء</p>
+                <div class="code-block">
+<span class="instruction">LD</span>      <span class="address">X0</span>           <span class="comment">; تحميل حالة زر البدء</span>
+<span class="instruction">AND=</span>    <span class="address">D30</span> <span class="address">0</span>        <span class="comment">; والتأكد من أن النظام في وضع الانتظار</span>
+<span class="instruction">MOV</span>     <span class="address">1</span> <span class="address">D30</span>        <span class="comment">; الانتقال للخطوة 1</span>
+                </div>
+                <div class="success-box">
+                    <strong>النتيجة:</strong> عندما يضغط المشغل على X0 والنظام جاهز، ينتقل D30 من 0 إلى 1
+                </div>
+            </div>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 2: إعادة التعيين (Reset)</div>
+                <p><strong>الوظيفة:</strong> إيقاف النظام فوراً وإعادة جميع المخارج إلى الصفر</p>
+                <div class="code-block">
+<span class="instruction">LD</span>      <span class="address">X1</span>           <span class="comment">; تحميل حالة زر الإيقاف</span>
+<span class="instruction">MOV</span>     <span class="address">0</span> <span class="address">D30</span>        <span class="comment">; إعادة D30 إلى وضع الانتظار</span>
+<span class="instruction">RST</span>     <span class="address">Y0</span>           <span class="comment">; إغلاق جميع الصمامات</span>
+<span class="instruction">RST</span>     <span class="address">Y1</span>
+<span class="instruction">RST</span>     <span class="address">Y2</span>
+<span class="instruction">RST</span>     <span class="address">Y3</span>
+<span class="instruction">RST</span>     <span class="address">Y4</span>
+<span class="instruction">RST</span>     <span class="address">Y5</span>
+                </div>
+                <div class="warning-box">
+                    <strong>مهم:</strong> هذا الزر للطوارئ - يوقف كل شيء فوراً!
+                </div>
+            </div>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 3: تعبئة البحص (Gravel Filling)</div>
+                <p><strong>الوظيفة:</strong> تعبئة البحص حتى الوزن المطلوب</p>
+                <div class="code-block">
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">1</span>        <span class="comment">; إذا كنا في الخطوة 1</span>
+<span class="instruction">OUT</span>     <span class="address">Y0</span>           <span class="comment">; فتح صمام البحص</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D10</span> <span class="address">D20</span>      <span class="comment">; هل وصل الوزن الفعلي للوزن المطلوب؟</span>
+<span class="instruction">RST</span>     <span class="address">Y0</span>           <span class="comment">; نعم → أغلق الصمام</span>
+<span class="instruction">MOV</span>     <span class="address">2</span> <span class="address">D30</span>        <span class="comment">; انتقل للخطوة 2</span>
+                </div>
+                <div class="info-box">
+                    <strong>مثال:</strong> إذا D20 = 100، يفتح الصمام حتى تصبح D10 ≥ 100
+                </div>
+            </div>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 4: تعبئة الرمل (Sand Filling)</div>
+                <p><strong>الوظيفة:</strong> تعبئة الرمل حتى الوزن المطلوب</p>
+                <div class="code-block">
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">2</span>        <span class="comment">; إذا كنا في الخطوة 2</span>
+<span class="instruction">OUT</span>     <span class="address">Y1</span>           <span class="comment">; فتح صمام الرمل</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D11</span> <span class="address">D21</span>      <span class="comment">; هل وصل الوزن للقيمة المطلوبة؟</span>
+<span class="instruction">RST</span>     <span class="address">Y1</span>           <span class="comment">; أغلق الصمام</span>
+<span class="instruction">MOV</span>     <span class="address">3</span> <span class="address">D30</span>        <span class="comment">; انتقل للخطوة 3</span>
+                </div>
+            </div>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 5: تعبئة الاسمنت (Cement Filling)</div>
+                <p><strong>الوظيفة:</strong> تعبئة الاسمنت حتى الوزن المطلوب</p>
+                <div class="code-block">
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">3</span>        <span class="comment">; إذا كنا في الخطوة 3</span>
+<span class="instruction">OUT</span>     <span class="address">Y2</span>           <span class="comment">; فتح صمام الاسمنت</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D12</span> <span class="address">D22</span>      <span class="comment">; هل وصل الوزن للقيمة المطلوبة؟</span>
+<span class="instruction">RST</span>     <span class="address">Y2</span>           <span class="comment">; أغلق الصمام</span>
+<span class="instruction">MOV</span>     <span class="address">4</span> <span class="address">D30</span>        <span class="comment">; انتقل للخطوة 4</span>
+                </div>
+            </div>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 6: تعبئة الماء (Water Filling)</div>
+                <p><strong>الوظيفة:</strong> تعبئة الماء حتى الوزن المطلوب</p>
+                <div class="code-block">
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">4</span>        <span class="comment">; إذا كنا في الخطوة 4</span>
+<span class="instruction">OUT</span>     <span class="address">Y3</span>           <span class="comment">; فتح صمام الماء</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D13</span> <span class="address">D23</span>      <span class="comment">; هل وصل الوزن للقيمة المطلوبة؟</span>
+<span class="instruction">RST</span>     <span class="address">Y3</span>           <span class="comment">; أغلق الصمام</span>
+<span class="instruction">MOV</span>     <span class="address">5</span> <span class="address">D30</span>        <span class="comment">; انتقل للخطوة 5 (الخلط)</span>
+                </div>
+            </div>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 7: الخلط (Mixing)</div>
+                <p><strong>الوظيفة:</strong> تشغيل الخلاط لمدة زمنية محددة</p>
+                <div class="code-block">
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">5</span>        <span class="comment">; إذا كنا في الخطوة 5</span>
+<span class="instruction">OUT</span>     <span class="address">Y4</span>           <span class="comment">; تشغيل موتور الخلاط</span>
+<span class="instruction">LD</span>      <span class="address">M8013</span>        <span class="comment">; نبضة 1 ثانية (ساعة داخلية)</span>
+<span class="instruction">AND=</span>    <span class="address">D30</span> <span class="address">5</span>        <span class="comment">; تأكد من بقاءنا في الخطوة 5</span>
+<span class="instruction">INC</span>     <span class="address">D60</span>          <span class="comment">; زد عداد الثواني</span>
+<span class="instruction">LD&gt;=</span>    <span class="address">D60</span> <span class="address">D24</span>      <span class="comment">; هل انتهى الزمن المطلوب؟</span>
+<span class="instruction">RST</span>     <span class="address">Y4</span>           <span class="comment">; أوقف الخلاط</span>
+<span class="instruction">RST</span>     <span class="address">D60</span>          <span class="comment">; صفّر العداد</span>
+<span class="instruction">MOV</span>     <span class="address">6</span> <span class="address">D30</span>        <span class="comment">; انتقل للخطوة 6 (التفريغ)</span>
+                </div>
+                <div class="info-box">
+                    <strong>مثال:</strong> إذا D24 = 60، الخلاط يعمل لمدة دقيقة واحدة
+                </div>
+            </div>
+
+            <div class="ladder-network">
+                <div class="ladder-title">الشبكة 8: التفريغ (Discharging)</div>
+                <p><strong>الوظيفة:</strong> تفريغ الخليط لمدة 15 ثانية</p>
+                <div class="code-block">
+<span class="instruction">LD=</span>     <span class="address">D30</span> <span class="address">6</span>        <span class="comment">; إذا كنا في الخطوة 6</span>
+<span class="instruction">OUT</span>     <span class="address">Y5</span>           <span class="comment">; فتح صمام التفريغ</span>
+<span class="instruction">OUT</span>     <span class="address">T0</span> <span class="address">K150</span>     <span class="comment">; تشغيل مؤقت 15 ثانية</span>
+<span class="instruction">LD</span>      <span class="address">T0</span>           <span class="comment">; عند انتهاء المؤقت</span>
+<span class="instruction">RST</span>     <span class="address">Y5</span>           <span class="comment">; أغلق صمام التفريغ</span>
+<span class="instruction">MOV</span>     <span class="address">7</span> <span class="address">D30</span>        <span class="comment">; انتقل للخطوة 7 (انتهاء)</span>
+                </div>
+                <div class="success-box">
+                    <strong>ملاحظة:</strong> K150 = 150 × 100ms = 15 ثانية
+                </div>
+            </div>
+        </section>
+
+        <!-- Flow Diagram -->
+        <section id="flow">
+            <h2>7. مخطط التسلسل (Flow Diagram)</h2>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <strong>الخطوة 0</strong><br>
+                    انتظار البدء<br>
+                    <small>D30=0</small>
+                </div>
+                <div class="flow-arrow">↓ X0</div>
+                
+                <div class="flow-step">
+                    <strong>الخطوة 1</strong><br>
+                    تعبئة البحص<br>
+                    <small>Y0 ON</small>
+                </div>
+                <div class="flow-arrow">↓ D10≥D20</div>
+                
+                <div class="flow-step">
+                    <strong>الخطوة 2</strong><br>
+                    تعبئة الرمل<br>
+                    <small>Y1 ON</small>
+                </div>
+                <div class="flow-arrow">↓ D11≥D21</div>
+                
+                <div class="flow-step">
+                    <strong>الخطوة 3</strong><br>
+                    تعبئة الاسمنت<br>
+                    <small>Y2 ON</small>
+                </div>
+                <div class="flow-arrow">↓ D12≥D22</div>
+                
+                <div class="flow-step">
+                    <strong>الخطوة 4</strong><br>
+                    تعبئة الماء<br>
+                    <small>Y3 ON</small>
+                </div>
+                <div class="flow-arrow">↓ D13≥D23</div>
+                
+                <div class="flow-step">
+                    <strong>الخطوة 5</strong><br>
+                    الخلط<br>
+                    <small>Y4 ON + D60→D24</small>
+                </div>
+                <div class="flow-arrow">↓ D60≥D24</div>
+                
+                <div class="flow-step">
+                    <strong>الخطوة 6</strong><br>
+                    التفريغ<br>
+                    <small>Y5 ON + T0=15s</small>
+                </div>
+                <div class="flow-arrow">↓ T0 Done</div>
+                
+                <div class="flow-step">
+                    <strong>الخطوة 7</strong><br>
+                    انتهاء<br>
+                    <small>انتظار X1</small>
+                </div>
+                <div class="flow-arrow">↓ X1</div>
+                
+                <div class="flow-step" style="background: #667eea; color: white;">
+                    <strong>العودة للبداية</strong><br>
+                    D30=0
+                </div>
+            </div>
+        </section>
+
+        <!-- Installation Steps -->
+        <section id="install">
+            <h2>8. خطوات التثبيت والبرمجة</h2>
+            
+            <h3>أ) في برنامج WPLSoft:</h3>
+            <ol>
+                <li>افتح WPLSoft → <strong>New</strong></li>
+                <li>اختر: <strong>DVP Series</strong> → <strong>DVP-SS2</strong></li>
+                <li>من القائمة: <strong>View</strong> → <strong>Statement List</strong></li>
+                <li>الصق الكود من القسم 5</li>
+                <li>اضغط <strong>F7</strong> (Compile)</li>
+                <li>اضغط <strong>F10</strong> (تحويل إلى Ladder)</li>
+                <li>من القائمة: <strong>PLC</strong> → <strong>Download</strong></li>
+            </ol>
+
+            <h3>ب) في برنامج ISPSoft:</h3>
+            <ol>
+                <li>افتح ISPSoft → <strong>New Project</strong></li>
+                <li>اختر: <strong>DVP</strong> → <strong>DVP-SS2</strong></li>
+                <li>اختر اللغة: <strong>Ladder Diagram (LD)</strong></li>
+                <li>ارسم الشبكات يدوياً حسب القسم 6</li>
+                <li>اضغط <strong>Compile</strong></li>
+                <li>من القائمة: <strong>PLC</strong> → <strong>Download</strong></li>
+            </ol>
+
+            <h3>ج) الإعدادات الأولية:</h3>
+            <div class="warning-box">
+                <strong>قبل التشغيل، تأكد من:</strong>
+                <ul>
+                    <li>إدخال الأوزان المطلوبة في D20-D23</li>
+                    <li>إدخال زمن الخلط في D24</li>
+                    <li>توصيل خلايا الوزن بشكل صحيح</li>
+                    <li>معايرة خلايا الوزن بدقة</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section id="troubleshoot">
+            <h2>9. حل المشاكل الشائعة (Troubleshooting)</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>المشكلة</th>
+                        <th>السبب المحتمل</th>
+                        <th>الحل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>النظام لا يستجيب لـ X0</td>
+                        <td>D30 ≠ 0</td>
+                        <td>اضغط X1 لإعادة التعيين</td>
+                    </tr>
+                    <tr>
+                        <td>الصمام لا يغلق عند الوزن المطلوب</td>
+                        <td>خلل في خلية الوزن</td>
+                        <td>تحقق من قراءة D10-D13</td>
+                    </tr>
+                    <tr>
+                        <td>الخلاط لا يعمل</td>
+                        <td>D24 = 0</td>
+                        <td>أدخل زمن خلط مناسب (مثلاً 60)</td>
+                    </tr>
+                    <tr>
+                        <td>التفريغ لا يتوقف</td>
+                        <td>المؤقت T0 معطل</td>
+                        <td>تحقق من إعدادات المؤقت</td>
+                    </tr>
+                    <tr>
+                        <td>الأوزان غير دقيقة</td>
+                        <td>خلية الوزن غير معايرة</td>
+                        <td>أعد معايرة الخلايا</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box">
+                <strong>نصيحة:</strong> استخدم Device Monitor في WPLSoft لمراقبة قيم D30, D60, D10-D13 أثناء التشغيل
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>دليل نظام خلاط الخرسانة - PLC Delta DVP</strong></p>
+            <p>تم إعداد هذا الدليل للاستخدام مع متحكمات Delta DVP Series</p>
+            <p style="margin-top: 10px;">📧 للاستفسارات: المهندس احمد عمران ahamdo64@gmail.com</p>
+        </div>
+    </div>
+</body>
+</html>
